@@ -289,10 +289,10 @@ public class DeckTestAllQualifiedDecksTest {
         }
         System.out.println("================================================================================");
 
-        assertThat(qualifiedCount).isEqualTo(166);
+        assertThat(qualifiedCount).isEqualTo(179);
         assertThat(failCount).isEqualTo(0);
-        assertThat(passCount).isEqualTo(166);
+        assertThat(passCount).isEqualTo(179);
         assertThat(totalExceptions).isEqualTo(0);
-        assertThat(totalExamsGenerated).isEqualTo(166L * 30L);
+        assertThat(totalExamsGenerated).isEqualTo(179L * 30L);
     }
 }
