@@ -86,6 +86,31 @@ def is_new_card_id(card_id_str: str) -> bool:
     except ValueError:
         return True
 
+def sync_deck_total_cards(cur, deck_ids, flashcards_table='flashcards', decks_table='decks'):
+    """
+    Đồng bộ cột decks.total_cards với số lượng thẻ đang hoạt động thật trong bảng flashcards
+    cho các bộ thẻ có trong deck_ids (trong cùng transaction).
+    """
+    if not deck_ids:
+        return 0
+    updated_count = 0
+    for did in sorted(set(deck_ids)):
+        cur.execute(
+            f'''
+            UPDATE `{decks_table}`
+            SET `total_cards` = (
+                SELECT COUNT(*) FROM `{flashcards_table}`
+                WHERE `{flashcards_table}`.`deck_id` = `{decks_table}`.`id`
+                  AND `{flashcards_table}`.`is_active` = 1
+                  AND `{flashcards_table}`.`deleted_at` IS NULL
+            )
+            WHERE `{decks_table}`.`id` = %s
+            ''',
+            (did,)
+        )
+        updated_count += 1
+    return updated_count
+
 # -------------------------------------------------------------------- main --
 def main():
     parser = argparse.ArgumentParser(description='Apply card meaning drafts from CSV (UPDATE & INSERT).')
@@ -93,6 +118,8 @@ def main():
     parser.add_argument('--apply', action='store_true', help='Actually write to DB (default: dry-run)')
     parser.add_argument('--database', default=os.environ.get('DB_NAME', 'lela_db'), help='Database name (default: lela_db)')
     parser.add_argument('--table', default='flashcards', help='Flashcards table name (default: flashcards)')
+    parser.add_argument('--backup-tag', default='', help='Optional tag in backup table name, e.g. lo3')
+    parser.add_argument('--sync-all-active-decks', action='store_true', help='Synchronize total_cards for all active decks')
     args = parser.parse_args()
 
     table = args.table
@@ -121,7 +148,7 @@ def main():
     errors = []
     for row in approved:
         cid = row.get('card_id', '').strip()
-        proposed_back = row.get('proposed_back_text', '').strip()
+        proposed_back = (row.get('proposed_back_text') or row.get('proposed_back') or '').strip()
         front = row.get('front_text', '').strip()
         if not proposed_back:
             errors.append(f'card_id={cid}: proposed_back trống!')
@@ -169,8 +196,8 @@ def main():
         cid_str = row.get('card_id', '').strip()
         deck_id = int(row['deck_id'])
         front = row.get('front_text', '').strip()
-        back = row.get('proposed_back_text', '').strip()
-        pos = normalize_pos(row.get('proposed_part_of_speech', 'n'))
+        back = (row.get('proposed_back_text') or row.get('proposed_back') or '').strip()
+        pos = normalize_pos(row.get('proposed_part_of_speech') or row.get('part_of_speech') or 'n')
         phonetic = row.get('phonetic', '').strip() or None
         example = row.get('example_text', '').strip() or None
 
@@ -287,8 +314,9 @@ def main():
     # ============================================================
     # Thực thi ghi
     # ============================================================
-    ts = datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')[:21]
-    backup_table = f'{table}_backup_{ts}'
+    ts = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+    tag_part = f'_{args.backup_tag}' if args.backup_tag else ''
+    backup_table = f'{table}_backup{tag_part}_{ts}'
     print(f'\nSao lưu bảng {table} -> {backup_table} ...')
     cur.execute(f'CREATE TABLE `{backup_table}` SELECT * FROM `{table}`')
     conn.commit()
@@ -308,6 +336,7 @@ def main():
             applied_updates.append(u)
 
         # 2. Inserts
+        affected_deck_ids = set()
         for ins in to_insert:
             cur.execute(
                 f'''
@@ -323,6 +352,17 @@ def main():
                 )
             )
             applied_inserts.append(ins)
+            affected_deck_ids.add(ins['deck_id'])
+
+        # 3. Synchronize decks.total_cards
+        if args.sync_all_active_decks:
+            cur.execute(f"SELECT id FROM decks WHERE is_active=1 AND deleted_at IS NULL")
+            all_active_ids = [r['id'] for r in cur.fetchall()]
+            synced_count = sync_deck_total_cards(cur, all_active_ids, flashcards_table=table)
+            print(f'Đã đồng bộ total_cards cho tất cả {synced_count} bộ đang hoạt động.')
+        elif affected_deck_ids:
+            synced_count = sync_deck_total_cards(cur, affected_deck_ids, flashcards_table=table)
+            print(f'Đã đồng bộ total_cards cho {synced_count} bộ vừa chèn.')
 
         conn.commit()
         print(f'\n✓ Đã ghi thành công vào DB: {len(applied_updates)} cập nhật, {len(applied_inserts)} thêm mới.')
