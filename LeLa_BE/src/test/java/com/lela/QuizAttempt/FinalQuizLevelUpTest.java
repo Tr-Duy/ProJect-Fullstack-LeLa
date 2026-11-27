@@ -173,6 +173,7 @@ public class FinalQuizLevelUpTest {
                 .thenReturn(new com.lela.QuizAttemptQuestion.dto.QuizAttemptQuestionResponse());
 
         mockAuthentication("userA");
+        lenient().when(usersRepository.findByUsername("userA")).thenReturn(Optional.of(userA));
     }
 
 
