@@ -14,6 +14,8 @@ import com.lela.users.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -95,6 +97,8 @@ public class ChatService {
             if (request.getGuestToken() == null || !request.getGuestToken().equals(conversation.getGuestToken())) {
                 throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "Guest token không hợp lệ");
             }
+        } else if (senderType == SenderType.LEARNER) {
+            assertCanAccessConversation(conversation, senderId, false);
         }
 
         if (senderType == SenderType.ADMIN) {
@@ -131,10 +135,37 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ChatMessageResponse> getMessages(Long conversationId) {
+        ChatConversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new NotFoundExeception("Không tìm thấy hội thoại"));
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()) || "ADMIN".equalsIgnoreCase(a.getAuthority()));
+        assertCanAccessConversation(conversation, isAdmin ? null : getCurrentUserId(), isAdmin);
         return messageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId)
                 .stream()
                 .map(this::mapToMessageResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatMessageResponse> getGuestMessages(String guestToken) {
+        ChatConversation conversation = conversationRepository.findByGuestToken(guestToken)
+                .orElseThrow(() -> new NotFoundExeception("Không tìm thấy hội thoại"));
+        return messageRepository.findByConversationIdOrderByCreatedAtAsc(conversation.getId())
+                .stream()
+                .map(this::mapToMessageResponse)
+                .collect(Collectors.toList());
+    }
+
+    private void assertCanAccessConversation(ChatConversation conversation, Long currentUserId, boolean isAdmin) {
+        if (isAdmin) {
+            return;
+        }
+        if (conversation.getUser() != null && currentUserId != null
+                && conversation.getUser().getId().equals(currentUserId)) {
+            return;
+        }
+        throw new AccessDeniedException("Bạn không có quyền truy cập cuộc hội thoại này.");
     }
 
     @Transactional(readOnly = true)

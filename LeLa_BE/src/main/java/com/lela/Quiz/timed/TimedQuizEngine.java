@@ -96,7 +96,12 @@ public class TimedQuizEngine {
     }
     private QuizAttempt owned(Long id) {
         QuizAttempt a = attempts.findById(id).orElseThrow();
-        if (!Objects.equals(a.getUser().getId(), currentUser().getId())) throw new AccessDeniedException("Not your attempt");
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(au -> "ROLE_ADMIN".equalsIgnoreCase(au.getAuthority()) || "ADMIN".equalsIgnoreCase(au.getAuthority()));
+        if (!isAdmin && (a.getUser() == null || !Objects.equals(a.getUser().getId(), currentUser().getId()))) {
+            throw new AccessDeniedException("Not your attempt");
+        }
         return a;
     }
     public static boolean isNew(QuestionType type) {

@@ -413,21 +413,29 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
         return buildDetailResponse(savedAttempt);
     }
 
+    private boolean isAdminAuth(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()) || "ADMIN".equalsIgnoreCase(a.getAuthority()));
+    }
+
+    private void assertAttemptAccess(QuizAttempt attempt, String message) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (isAdminAuth(auth)) {
+            return;
+        }
+        Users currentUser = getCurrentUser();
+        if (attempt.getUser() == null || !java.util.Objects.equals(attempt.getUser().getId(), currentUser.getId())) {
+            throw new AccessDeniedException(message);
+        }
+    }
+
     // Check quyền: chỉ chủ sở hữu attempt hoặc ADMIN mới được xem
     @Override
     public QuizAttemptDetailResponse getAttemptDetailByPublicId(String publicId) {
         QuizAttempt attempt = quizAttemptRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new NotFoundExeception("QuizAttempt not found: " + publicId));
 
-        Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext()
-                .getAuthentication();
-        String currentUser = auth != null ? auth.getName() : null;
-        boolean isAdmin = auth != null
-                && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        if (!isAdmin && !attempt.getUser().getUsername().equals(currentUser)) {
-            throw new AccessDeniedException("You are not authorized to view this attempt.");
-        }
+        assertAttemptAccess(attempt, "You are not authorized to view this attempt.");
 
         return buildDetailResponse(attempt);
     }
@@ -438,6 +446,8 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
     public QuizAttemptDetailResponse submit(Long id, QuizSubmitRequest request) {
         QuizAttempt attempt = quizAttemptRepository.findById(id)
                 .orElseThrow(() -> new NotFoundExeception("QuizAttempt not found: " + id));
+
+        assertAttemptAccess(attempt, "Bạn không có quyền nộp bài làm này.");
 
         if (attempt.getQuiz() != null && attempt.getQuiz().getQuizCategory() == com.lela.Quiz.domain.QuizCategory.DECK_TEST) {
             return deckTestService.submitDeckTest(id, request);

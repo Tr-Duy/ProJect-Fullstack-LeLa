@@ -48,8 +48,7 @@ public class ChatController {
 
     @GetMapping("/guest/{guestToken}/messages")
     public ApiResponse<List<ChatMessageResponse>> getGuestMessages(@PathVariable String guestToken) {
-        ConversationResponse conversation = chatService.findConversationIdByGuestToken(guestToken);
-        return ApiResponse.success(chatService.getMessages(conversation.getId()), "Lấy danh sách tin nhắn của guest");
+        return ApiResponse.success(chatService.getGuestMessages(guestToken), "Lấy danh sách tin nhắn của guest");
     }
 
     @GetMapping("/guest/{guestToken}/conversation")

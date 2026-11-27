@@ -332,9 +332,14 @@ public class DeckTestServiceImpl implements DeckTestService {
         QuizAttempt attempt = quizAttemptRepository.findById(attemptId)
                 .orElseThrow(() -> new NotFoundExeception("Không tìm thấy lần làm bài: " + attemptId));
 
-        Users currentUser = getCurrentUser();
-        if (!Objects.equals(attempt.getUser().getId(), currentUser.getId())) {
-            throw new AccessDeniedException("Bạn không có quyền nộp bài làm này.");
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()) || "ADMIN".equalsIgnoreCase(a.getAuthority()));
+        if (!isAdmin) {
+            Users currentUser = getCurrentUser();
+            if (attempt.getUser() == null || !Objects.equals(attempt.getUser().getId(), currentUser.getId())) {
+                throw new AccessDeniedException("Bạn không có quyền nộp bài làm này.");
+            }
         }
 
         // Idempotent: Nếu đã nộp trước đó, trả về chi tiết ngay lập tức, không cộng thêm điểm / XP
