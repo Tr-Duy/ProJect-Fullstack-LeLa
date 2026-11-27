@@ -133,6 +133,7 @@ public class TypingGameServiceImpl implements TypingGameService {
 
         List<Deck> activeDecks = deckRepository.findAll().stream()
                 .filter(Deck::isActive)
+                .filter(deck -> deckValidCardService.canUserAccessDeck(currentUser, deck))
                 .sorted(Comparator.comparing(Deck::getId))
                 .toList();
 
@@ -195,6 +196,7 @@ public class TypingGameServiceImpl implements TypingGameService {
         Deck deck = deckRepository.findById(request.getDeckId())
                 .filter(Deck::isActive)
                 .orElseThrow(() -> new NotFoundExeception("Bộ thẻ không tồn tại hoặc đã bị tắt"));
+        deckValidCardService.assertCanAccessDeck(deck);
 
         Optional<TypingGameDeckConfig> configOpt = deckConfigRepository.findByDeckId(deck.getId());
         boolean isEnabled = configOpt.map(TypingGameDeckConfig::getIsEnabled).orElse(true);

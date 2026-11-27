@@ -251,6 +251,8 @@ class ValidCardVisibilityTest {
         deck.setId(id);
         deck.setTitle(title);
         deck.setTotalCards(rawTotalCards);
+        deck.setStatus(com.lela.deck.domain.DeckStatus.PUBLISHED);
+        deck.setVisibility(com.lela.deck.domain.DeckVisibility.PUBLIC);
         deck.isActive = true;
         return deck;
     }

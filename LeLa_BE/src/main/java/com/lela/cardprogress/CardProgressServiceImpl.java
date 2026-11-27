@@ -38,6 +38,7 @@ public class CardProgressServiceImpl implements CardProgressService {
     @Override
     @Transactional(readOnly = true)
     public Page<CardProgressSummaryRepponse> getProgressByDeck(Long deckId, Pageable pageable) {
+        deckValidCardService.assertCanAccessDeck(deckId);
         return filterAndPaginateByDeck(
                 deckId,
                 repository.findByUserIdAndDeckId(getCurrentUserId(), deckId, Pageable.unpaged()).getContent(),
@@ -48,6 +49,7 @@ public class CardProgressServiceImpl implements CardProgressService {
     @Override
     @Transactional(readOnly = true)
     public Page<CardProgressSummaryRepponse> getReviewCards(Long deckId, Pageable pageable) {
+        deckValidCardService.assertCanAccessDeck(deckId);
         return filterAndPaginateByDeck(
                 deckId,
                 repository.findReviewCards(getCurrentUserId(), deckId, LocalDateTime.now(), Pageable.unpaged()).getContent(),
@@ -58,6 +60,7 @@ public class CardProgressServiceImpl implements CardProgressService {
     @Override
     @Transactional(readOnly = true)
     public Page<CardProgressSummaryRepponse> getNewCards(Long deckId, Pageable pageable) {
+        deckValidCardService.assertCanAccessDeck(deckId);
         return filterAndPaginateByDeck(
                 deckId,
                 repository.findNewCards(getCurrentUserId(), deckId, CardProgressState.NEW, Pageable.unpaged()).getContent(),

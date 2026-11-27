@@ -208,6 +208,9 @@ public class FlashcardServiceImpl implements FlashcardService {
     public FlashcardResponse getFlashcardById(Long id) {
         Flashcard flashcard = flashcardRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Flashcard not found"));
+        if (flashcard.getDeck() != null) {
+            deckValidCardService.assertCanAccessDeck(flashcard.getDeck());
+        }
                 
         List<Long> tagIds = flashcardTagRepository.findByFlashcardId(id).stream()
                 .map(ft -> ft.getTag().getId())
@@ -219,6 +222,10 @@ public class FlashcardServiceImpl implements FlashcardService {
     @Transactional(readOnly = true)
     @Override
     public Page<FlashcardResponse> getFlashcardsByDeck(Long deckId, Pageable pageable) {
+        Deck deck = deckRepository.findById(deckId).orElse(null);
+        if (deck != null) {
+            deckValidCardService.assertCanAccessDeck(deck);
+        }
         if (deckValidCardService.isAdminView()) {
             return toFlashcardResponsePage(flashcardRepository.findByDeckIdAndIsActiveTrue(deckId, pageable));
         }
@@ -233,7 +240,7 @@ public class FlashcardServiceImpl implements FlashcardService {
             return toFlashcardResponsePage(flashcardRepository.findByTagIdAndIsActiveTrue(tagId, pageable));
         }
         List<Flashcard> rawTagged = flashcardRepository.findByTagIdAndIsActiveTrue(tagId, Pageable.unpaged()).getContent();
-        return paginateFilteredCards(deckValidCardService.filterVisibleMixedCards(rawTagged), pageable);
+        return paginateFilteredCards(deckValidCardService.filterAccessibleAndVisibleMixedCards(rawTagged), pageable);
     }
 
     private Page<FlashcardResponse> paginateFilteredCards(List<Flashcard> validCards, Pageable pageable) {

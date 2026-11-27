@@ -91,6 +91,7 @@ public class DeckTestServiceImpl implements DeckTestService {
     private final DailyLearningActivityService activityService;
     private final VoiceConfigurationProperties voiceConfig;
     private final AchievementService achievementService;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
     private final ModelMapper mapper;
     private final ObjectMapper json;
 
@@ -109,6 +110,7 @@ public class DeckTestServiceImpl implements DeckTestService {
         Users user = getCurrentUser();
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new NotFoundExeception("Không tìm thấy bộ thẻ: " + deckId));
+        deckValidCardService.assertCanAccessDeck(deck);
 
         return computeStatus(deck, user);
     }
@@ -202,6 +204,7 @@ public class DeckTestServiceImpl implements DeckTestService {
         Users user = getCurrentUser();
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new NotFoundExeception("Không tìm thấy bộ thẻ: " + deckId));
+        deckValidCardService.assertCanAccessDeck(deck);
 
         DeckTestStatusResponse status = computeStatus(deck, user);
 

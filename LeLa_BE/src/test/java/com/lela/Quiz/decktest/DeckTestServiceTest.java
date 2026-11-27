@@ -107,6 +107,8 @@ class DeckTestServiceTest {
     @Mock
     private AchievementService achievementService;
     @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+    @Mock
     private ModelMapper mapper;
     @Mock
     private ObjectMapper json;
@@ -133,7 +135,7 @@ class DeckTestServiceTest {
                 quizRepository, quizAttemptRepository, quizAttemptQuestionRepository, quizAttemptOptionRepository,
                 quizAnswerRepository, usersRepository, timedQuizStateRepository, vocabularyRepository,
                 timedQuizEngine, vocabularyQuizRewards, properties, cardFilter, questionGenerator,
-                dailyXpBudget, activityService, voiceConfig, achievementService, mapper, json);
+                dailyXpBudget, activityService, voiceConfig, achievementService, deckValidCardService, mapper, json);
 
         testUser = new Users();
         testUser.setId(100L);

@@ -156,25 +156,10 @@ public class DeckServiceImpl implements DeckService {
             throw new IllegalArgumentException("Bộ thẻ thuộc chủ đề đang ngưng hoạt động.");
         }
 
-        Users currentUser = getOptionalCurrentUser();
-        if (!canUserAccessDeck(currentUser, deck)) {
-            if (currentUser == null) {
-                throw new org.springframework.security.access.AccessDeniedException(
-                        "Đăng nhập để học TOEIC theo đúng trình độ của bạn"
-                );
-            } else if (currentUser.getCurrentLevel() == null) {
-                throw new org.springframework.security.access.AccessDeniedException(
-                        "Bạn chưa chọn trình độ TOEIC. Vui lòng chọn trình độ tại trang Onboarding."
-                );
-            } else {
-                throw new org.springframework.security.access.AccessDeniedException(
-                        "Bạn không có quyền truy cập bộ thẻ TOEIC này. Vui lòng học các bộ thẻ đúng trình độ hiện tại của bạn."
-                );
-            }
-        }
+        deckValidCardService.assertCanAccessDeck(deck);
 
         DeckResponse response = DeckResponse.fromEntity(deck);
-        if (deckValidCardService != null && !deckValidCardService.isAdminView()) {
+        if (!deckValidCardService.isAdminView()) {
             response.setTotalCards(deckValidCardService.getValidCards(deck).size());
         }
         return response;
@@ -223,11 +208,20 @@ public class DeckServiceImpl implements DeckService {
         } else {
             page = deckRepository.findByOwnerIdAndIsActiveTrue(ownerId, pageable);
         }
+        Users currentUser = deckValidCardService.getOptionalCurrentUser();
+        boolean isSelfOrStaff = deckValidCardService.isAdminView()
+                || (currentUser != null && ownerId != null && ownerId.equals(currentUser.getId()));
+        if (!isSelfOrStaff) {
+            java.util.List<Deck> filtered = page.getContent().stream()
+                    .filter(deck -> deckValidCardService.canUserAccessDeck(currentUser, deck))
+                    .toList();
+            page = new org.springframework.data.domain.PageImpl<>(filtered, pageable, filtered.size());
+        }
         return mapDeckPage(page);
     }
 
     private Page<DeckResponse> mapDeckPage(Page<Deck> page) {
-        if (deckValidCardService == null || deckValidCardService.isAdminView()) {
+        if (deckValidCardService.isAdminView()) {
             return page.map(DeckResponse::fromEntity);
         }
         java.util.Map<Long, Integer> validCounts = deckValidCardService.getValidCardCountsByDecks(page.getContent());
@@ -284,28 +278,7 @@ public class DeckServiceImpl implements DeckService {
     }
 
     private boolean canUserAccessDeck(Users user, Deck deck) {
-        // Non-level-gated decks are accessible to everyone (Guests, Learners, Admins)
-        if (deck.getExamType() == null && deck.getLevel() == null) {
-            return true;
-        }
-        // Level-gated decks: Guests cannot access
-        if (user == null) {
-            return false;
-        }
-        // Admins can access all decks
-        if (isUserAdmin(user)) {
-            return true;
-        }
-        // Learners must have a selected level that allows accessing this deck
-        if (user.getCurrentLevel() == null || deck.getLevel() == null) {
-            return false;
-        }
-        Integer userOrder = user.getCurrentLevel().getDisplayOrder();
-        Integer deckOrder = deck.getLevel().getDisplayOrder();
-        if (userOrder == null || deckOrder == null) {
-            return deck.getLevel().getId().equals(user.getCurrentLevel().getId());
-        }
-        return deckOrder <= userOrder;
+        return deckValidCardService.canUserAccessDeck(user, deck);
     }
 
     private String generateSlug(String title, Long excludeId) {

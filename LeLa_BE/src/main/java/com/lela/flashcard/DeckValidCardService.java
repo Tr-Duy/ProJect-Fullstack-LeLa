@@ -6,6 +6,8 @@ import com.lela.cardprogress.domain.CardProgress;
 import com.lela.cardprogress.domain.CardProgressState;
 import com.lela.deck.DeckRepository;
 import com.lela.deck.domain.Deck;
+import com.lela.deck.domain.DeckStatus;
+import com.lela.deck.domain.DeckVisibility;
 import com.lela.flashcard.domain.Flashcard;
 import com.lela.users.UsersRepository;
 import com.lela.users.domain.Users;
@@ -99,6 +101,148 @@ public class DeckValidCardService {
             return;
         }
         throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền chỉnh sửa bộ thẻ này.");
+    }
+
+    public Users getOptionalCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            return null;
+        }
+        return usersRepository.findByUsername(auth.getName()).orElse(null);
+    }
+
+    private boolean isStaffUser(Users user) {
+        if (isAdminView()) {
+            return true;
+        }
+        if (user == null || user.getRoleCodes() == null) {
+            return false;
+        }
+        for (String role : user.getRoleCodes()) {
+            if (role != null && STAFF_ROLES.contains(role.toUpperCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Kiểm tra quyền xem/học một bộ thẻ:
+     * - Bộ không PUBLISHED hoặc không PUBLIC chỉ chủ bộ hoặc staff mới xem được.
+     * - Bộ không gắn examType/level thì Guest và mọi user xem được.
+     * - Bộ TOEIC theo cấp độ yêu cầu user đã đăng nhập, có trình độ >= cấp độ bộ thẻ (trừ staff/chủ bộ).
+     */
+    public boolean canUserAccessDeck(Users user, Deck deck) {
+        if (deck == null) {
+            return false;
+        }
+        if (isStaffUser(user)) {
+            return true;
+        }
+        if (user != null && deck.getOwner() != null && user.getId() != null
+                && user.getId().equals(deck.getOwner().getId())) {
+            return true;
+        }
+        if (deck.getStatus() != DeckStatus.PUBLISHED || deck.getVisibility() != DeckVisibility.PUBLIC) {
+            return false;
+        }
+        if (deck.getExamType() == null && deck.getLevel() == null) {
+            return true;
+        }
+        if (user == null) {
+            return false;
+        }
+        if (user.getCurrentLevel() == null || deck.getLevel() == null) {
+            return false;
+        }
+        Integer userOrder = user.getCurrentLevel().getDisplayOrder();
+        Integer deckOrder = deck.getLevel().getDisplayOrder();
+        if (userOrder == null || deckOrder == null) {
+            return deck.getLevel().getId().equals(user.getCurrentLevel().getId());
+        }
+        return deckOrder <= userOrder;
+    }
+
+    public void assertCanAccessDeck(Deck deck) {
+        if (deck == null) {
+            return;
+        }
+        Users currentUser = getOptionalCurrentUser();
+        if (canUserAccessDeck(currentUser, deck)) {
+            return;
+        }
+        if (deck.getStatus() != DeckStatus.PUBLISHED || deck.getVisibility() != DeckVisibility.PUBLIC) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Bạn không có quyền truy cập bộ thẻ riêng tư hoặc chưa xuất bản này."
+            );
+        }
+        if (currentUser == null) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Đăng nhập để học TOEIC theo đúng trình độ của bạn"
+            );
+        }
+        if (currentUser.getCurrentLevel() == null) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Bạn chưa chọn trình độ TOEIC. Vui lòng chọn trình độ tại trang Onboarding."
+            );
+        }
+        throw new org.springframework.security.access.AccessDeniedException(
+                "Bạn không có quyền truy cập bộ thẻ TOEIC này. Vui lòng học các bộ thẻ đúng trình độ hiện tại của bạn."
+        );
+    }
+
+    public void assertCanAccessDeck(Long deckId) {
+        if (deckId == null) {
+            return;
+        }
+        deckRepository.findById(deckId).ifPresent(this::assertCanAccessDeck);
+    }
+
+    public List<Flashcard> filterAccessibleAndVisibleMixedCards(List<Flashcard> rawCards) {
+        if (rawCards == null || rawCards.isEmpty()) {
+            return Collections.emptyList();
+        }
+        if (isAdminView()) {
+            return sortCanonical(rawCards);
+        }
+        Users currentUser = getOptionalCurrentUser();
+        Map<Long, Deck> resolvedDecks = resolveDeckMapForCards(rawCards);
+        List<Flashcard> accessible = new ArrayList<>();
+        for (Flashcard card : sortCanonical(rawCards)) {
+            if (card == null || card.getDeck() == null || card.getDeck().getId() == null) {
+                continue;
+            }
+            Deck deck = resolvedDecks.getOrDefault(card.getDeck().getId(), card.getDeck());
+            if (deck != null && deck.isActive && canUserAccessDeck(currentUser, deck)) {
+                accessible.add(card);
+            }
+        }
+        return filterVisibleMixedCards(accessible);
+    }
+
+    private Map<Long, Deck> resolveDeckMapForCards(List<Flashcard> rawCards) {
+        Map<Long, Deck> deckById = new LinkedHashMap<>();
+        Set<Long> uninitializedDeckIds = new HashSet<>();
+        for (Flashcard card : rawCards) {
+            if (card != null && card.getDeck() != null && card.getDeck().getId() != null) {
+                Deck d = card.getDeck();
+                deckById.putIfAbsent(d.getId(), d);
+                if (!Hibernate.isInitialized(d)) {
+                    uninitializedDeckIds.add(d.getId());
+                }
+            }
+        }
+        if (!uninitializedDeckIds.isEmpty()) {
+            List<Deck> loaded = deckRepository.findAllById(uninitializedDeckIds);
+            if (loaded != null) {
+                for (Deck d : loaded) {
+                    if (d != null && d.getId() != null) {
+                        deckById.put(d.getId(), d);
+                    }
+                }
+            }
+        }
+        return deckById;
     }
 
     public boolean isValidCard(Flashcard card) {

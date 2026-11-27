@@ -49,6 +49,7 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
     @Transactional
     public DeckEnrollmentResponse enrollDeck(DeckEnrollmentRequest request) {
         Long userId = getCurrentUserId();
+        deckValidCardService.assertCanAccessDeck(request.getDeckId());
 
         // 1. Kiểm tra tồn tại
         DeckEnrollment enrollment = repository.findByUserIdAndDeckId(userId, request.getDeckId())

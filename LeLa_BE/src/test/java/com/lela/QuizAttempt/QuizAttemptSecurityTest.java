@@ -199,7 +199,7 @@ class QuizAttemptSecurityTest {
                 quizAttemptRepository, quizAttemptQuestionRepository, quizAttemptOptionRepository,
                 quizAnswerRepository, usersRepository, timedQuizStateRepository, null,
                 timedQuizEngine, vocabularyQuizRewards, null, null, null, null, null, null, achievementService,
-                mapper, new ObjectMapper()
+                deckValidCardService, mapper, new ObjectMapper()
         );
 
         assertThrows(AccessDeniedException.class,
