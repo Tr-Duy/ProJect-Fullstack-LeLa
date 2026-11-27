@@ -47,6 +47,9 @@ class ConversationQuotaServiceTest {
     @Mock
     private com.lela.users.UsersRepository usersRepository;
 
+    @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
     private VoiceConfigurationProperties props;
 
     private ConversationQuotaService quotaService;
@@ -67,7 +70,8 @@ class ConversationQuotaServiceTest {
                 levelService,
                 cardProgressRepository,
                 usersRepository,
-                props
+                props,
+                deckValidCardService
         );
 
         testUser = new Users();

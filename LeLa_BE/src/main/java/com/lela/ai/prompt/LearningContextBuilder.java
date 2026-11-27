@@ -37,6 +37,7 @@ public class LearningContextBuilder {
     private final DeckRepository deckRepository;
     private final DeckEnrollmentRepository deckEnrollmentRepository;
     private final QuizAttemptRepository quizAttemptRepository;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     @Transactional(readOnly = true)
     public AiContextDto buildContextObjectForUser(Users user) {
@@ -114,31 +115,46 @@ public class LearningContextBuilder {
             int totalDecksInLevel = 0;
             int masteredCardsCount = 0;
             List<DeckEnrollment> userEnrollments = deckEnrollmentRepository.findByUserId(user.getId(), Pageable.unpaged()).getContent();
+            final Long targetLevelId = currentLevelId;
+            List<Deck> activeDecks = targetLevelId == null ? java.util.Collections.emptyList()
+                    : deckRepository.findAll().stream()
+                            .filter(d -> d.isActive && d.getLevel() != null && Objects.equals(d.getLevel().getId(), targetLevelId))
+                            .toList();
+
+            java.util.Set<Long> deckIdsForStats = new java.util.LinkedHashSet<>();
+            userEnrollments.stream().map(DeckEnrollment::getDeck).filter(Objects::nonNull).map(Deck::getId).forEach(deckIdsForStats::add);
+            activeDecks.stream().map(Deck::getId).forEach(deckIdsForStats::add);
+            java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck =
+                    deckValidCardService.getValidCardsByDeckIds(deckIdsForStats);
+            java.util.Map<Long, Integer> validMasteredByDeck =
+                    deckValidCardService.getValidMasteredCountsByDeckIds(user.getId(), validCardsByDeck);
+
             List<AiContextDto.DeckProgress> enrolledDecks = userEnrollments.stream()
                     .filter(e -> e.getDeck() != null)
-                    .map(e -> new AiContextDto.DeckProgress(e.getDeck().getTitle(), e.getMasteredCards(), e.getDeck().getTotalCards())).toList();
+                    .map(e -> {
+                        Long deckId = e.getDeck().getId();
+                        int validTotal = validCardsByDeck.getOrDefault(deckId, java.util.Collections.emptyList()).size();
+                        int validMastered = Math.min(validTotal, validMasteredByDeck.getOrDefault(deckId, 0));
+                        return new AiContextDto.DeckProgress(e.getDeck().getTitle(), validMastered, validTotal);
+                    }).toList();
             String enrolledActiveDeck = userEnrollments.stream().filter(e -> e.getDeck() != null && e.getCompletedAt() == null)
                     .map(e -> e.getDeck().getTitle()).findFirst().orElse("Chưa có");
 
             if (currentLevelId != null) {
-                final Long targetLevelId = currentLevelId;
-                List<Deck> activeDecks = deckRepository.findAll().stream()
-                        .filter(d -> d.isActive && d.getLevel() != null && Objects.equals(d.getLevel().getId(), targetLevelId))
-                        .toList();
                 totalDecksInLevel = activeDecks.size();
-
 
                 for (Deck d : activeDecks) {
                     Optional<DeckEnrollment> enOpt = userEnrollments.stream()
                             .filter(e -> e.getDeck() != null && Objects.equals(e.getDeck().getId(), d.getId()))
                             .findFirst();
 
+                    int validTotal = validCardsByDeck.getOrDefault(d.getId(), java.util.Collections.emptyList()).size();
                     int mastered = 0;
                     boolean isComp = false;
                     if (enOpt.isPresent()) {
                         DeckEnrollment en = enOpt.get();
-                        mastered = en.getMasteredCards() != null ? en.getMasteredCards() : 0;
-                        if (en.getCompletedAt() != null || (d.getTotalCards() != null && d.getTotalCards() > 0 && mastered >= d.getTotalCards())) {
+                        mastered = Math.min(validTotal, validMasteredByDeck.getOrDefault(d.getId(), 0));
+                        if (en.getCompletedAt() != null || (validTotal > 0 && mastered >= validTotal)) {
                             isComp = true;
                         }
                     }

@@ -27,6 +27,7 @@ public class ConversationQuotaService {
     private final CardProgressRepository cardProgressRepository;
     private final com.lela.users.UsersRepository usersRepository;
     private final VoiceConfigurationProperties props;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     /**
      * Kiểm tra điều kiện mở khóa: Cho phép người học sử dụng tự do mọi lúc
@@ -36,6 +37,10 @@ public class ConversationQuotaService {
     }
 
     public long getLearnedCardsCount(Long userId) {
+        if (deckValidCardService != null) {
+            com.lela.flashcard.DeckValidCardService.ValidProgressStats stats = deckValidCardService.getValidUserProgressStats(userId);
+            return stats.masteredCards() + stats.learningCards() + stats.relearningCards();
+        }
         long masteredCount = cardProgressRepository.countByUserIdAndState(userId, CardProgressState.REVIEW);
         long learningCount = cardProgressRepository.countByUserIdAndState(userId, CardProgressState.LEARNING);
         long relearningCount = cardProgressRepository.countByUserIdAndState(userId, CardProgressState.RELEARNING);

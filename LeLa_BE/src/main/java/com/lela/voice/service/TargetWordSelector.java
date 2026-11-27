@@ -28,12 +28,14 @@ public class TargetWordSelector {
                 .filter(cp -> cp.getState() != CardProgressState.NEW && cp.getState() != CardProgressState.SUSPENDED)
                 .sorted(Comparator.comparingInt((CardProgress cp) -> cp.getLapseCount() == null ? 0 : cp.getLapseCount()).reversed())
                 .map(CardProgress::getCard).filter(card -> belongsToScenario(card, scenario))
-                .filter(card -> card.isActive).distinct().limit(5).collect(Collectors.toCollection(ArrayList::new));
+                .filter(this::isValidCandidateCard).distinct().limit(5).collect(Collectors.toCollection(ArrayList::new));
         if (candidates.size() < 5) {
             for (Flashcard card : flashcardRepository.findByDeckTopicIdAndIsActiveTrue(
                     scenario.getTopic().getId(), org.springframework.data.domain.PageRequest.of(0, 10))) {
                 if (candidates.size() >= 5) break;
-                if (candidates.stream().noneMatch(existing -> existing.getId().equals(card.getId()))) candidates.add(card);
+                if (isValidCandidateCard(card) && candidates.stream().noneMatch(existing -> existing.getId().equals(card.getId()))) {
+                    candidates.add(card);
+                }
             }
         }
         return candidates;
@@ -42,6 +44,11 @@ public class TargetWordSelector {
     private final CardProgressRepository cardProgressRepository;
     private final ConversationTargetWordRepository targetWordRepository;
     private final com.lela.flashcard.FlashcardRepository flashcardRepository;
+    private final com.lela.Quiz.decktest.DeckCardFilter deckCardFilter;
+
+    private boolean isValidCandidateCard(Flashcard card) {
+        return card != null && (deckCardFilter == null ? card.isActive : deckCardFilter.isValidCard(card));
+    }
 
     /**
      * Chọn 3–5 từ mục tiêu:
@@ -73,7 +80,7 @@ public class TargetWordSelector {
             // Thêm weak cards trước
             for (CardProgress cp : weakCards) {
                 if (candidates.size() >= 5) break;
-                if (cp.getCard() != null && selectedFlashcardIds.add(cp.getCard().getId())) {
+                if (isValidCandidateCard(cp.getCard()) && selectedFlashcardIds.add(cp.getCard().getId())) {
                     candidates.add(cp.getCard());
                 }
             }
@@ -81,7 +88,7 @@ public class TargetWordSelector {
             // Thêm learning cards tiếp theo
             for (CardProgress cp : learningCards) {
                 if (candidates.size() >= 5) break;
-                if (cp.getCard() != null && selectedFlashcardIds.add(cp.getCard().getId())) {
+                if (isValidCandidateCard(cp.getCard()) && selectedFlashcardIds.add(cp.getCard().getId())) {
                     candidates.add(cp.getCard());
                 }
             }
@@ -91,7 +98,7 @@ public class TargetWordSelector {
                 Collections.shuffle(reviewCards);
                 for (CardProgress cp : reviewCards) {
                     if (candidates.size() >= 5) break;
-                    if (cp.getCard() != null && selectedFlashcardIds.add(cp.getCard().getId())) {
+                    if (isValidCandidateCard(cp.getCard()) && selectedFlashcardIds.add(cp.getCard().getId())) {
                         candidates.add(cp.getCard());
                     }
                 }
@@ -104,7 +111,7 @@ public class TargetWordSelector {
             List<Flashcard> availableCards = flashcardRepository.findAll(pageable).getContent();
             for (Flashcard fc : availableCards) {
                 if (candidates.size() >= 5) break;
-                if (fc.isActive && selectedFlashcardIds.add(fc.getId())) {
+                if (isValidCandidateCard(fc) && selectedFlashcardIds.add(fc.getId())) {
                     candidates.add(fc);
                 }
             }

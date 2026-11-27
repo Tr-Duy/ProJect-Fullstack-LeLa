@@ -16,6 +16,14 @@ import java.util.Optional;
 @Repository
 public interface CardProgressRepository extends JpaRepository<CardProgress, Long> {
 
+    @org.springframework.data.jpa.repository.Query("SELECT cp FROM CardProgress cp JOIN FETCH cp.card c LEFT JOIN FETCH c.deck WHERE cp.user.id = :userId")
+    java.util.List<CardProgress> findAllByUserIdWithCardAndDeck(@org.springframework.data.repository.query.Param("userId") Long userId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT cp FROM CardProgress cp JOIN FETCH cp.card c WHERE cp.user.id = :userId AND c.deck.id IN :deckIds")
+    java.util.List<CardProgress> findAllByUserIdAndCardDeckIdInWithCard(
+            @org.springframework.data.repository.query.Param("userId") Long userId,
+            @org.springframework.data.repository.query.Param("deckIds") java.util.Collection<Long> deckIds);
+
     @Query("SELECT cp FROM CardProgress cp WHERE cp.user.id = :userId AND cp.card.id = :cardId")
     Optional<CardProgress> findByUserIdAndCardId(@Param("userId") Long userId, @Param("cardId") Long cardId);
 

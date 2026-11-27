@@ -31,6 +31,7 @@ public class StudyServiceImpl implements StudyService {
     private final FlashcardTagRepository flashcardTagRepository;
     private final CardProgressRepository cardProgressRepository;
     private final UsersRepository usersRepository;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     private Users getCurrentUser() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -46,7 +47,9 @@ public class StudyServiceImpl implements StudyService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new NotFoundExeception("Bộ thẻ không tồn tại"));
 
-        List<Flashcard> allCards = flashcardRepository.findAllByDeckIdAndIsActiveTrue(deck.getId());
+        List<Flashcard> allCards = deckValidCardService.filterValidCards(
+                flashcardRepository.findAllByDeckIdAndIsActiveTrue(deck.getId())
+        );
         if (allCards.isEmpty()) {
             return Collections.emptyList();
         }

@@ -34,8 +34,8 @@ class TargetWordSelectorTest {
         var otherTopic = new com.lela.deck.domain.Topic(); otherTopic.setId(8L);
         var deck = new com.lela.deck.domain.Deck(); deck.setTopic(topic);
         var otherDeck = new com.lela.deck.domain.Deck(); otherDeck.setTopic(otherTopic);
-        var matching = new Flashcard(); matching.setId(1L); matching.setDeck(deck); matching.isActive = true;
-        var unrelated = new Flashcard(); unrelated.setId(2L); unrelated.setDeck(otherDeck); unrelated.isActive = true;
+        var matching = new Flashcard(); matching.setId(1L); matching.setDeck(deck); matching.isActive = true; matching.setFrontText("negotiate"); matching.setBackText("Đàm phán");
+        var unrelated = new Flashcard(); unrelated.setId(2L); unrelated.setDeck(otherDeck); unrelated.isActive = true; unrelated.setFrontText("contract"); unrelated.setBackText("Hợp đồng");
         var one = new CardProgress(); one.setCard(matching); one.setState(CardProgressState.REVIEW);
         var two = new CardProgress(); two.setCard(unrelated); two.setState(CardProgressState.REVIEW);
         when(cardProgressRepository.findAllByUserId(10L)).thenReturn(List.of(two, one));
@@ -53,16 +53,19 @@ class TargetWordSelectorTest {
 
     @Mock private com.lela.flashcard.FlashcardRepository flashcardRepository;
 
+    @org.mockito.Spy
+    private com.lela.Quiz.decktest.DeckCardFilter deckCardFilter = new com.lela.Quiz.decktest.DeckCardFilter();
+
     @InjectMocks
     private TargetWordSelector targetWordSelector;
 
     @Test
     @DisplayName("Ưu tiên chọn Weak Words (lapse_count >= 2 hoặc again_count > 0) trước các từ LEARNING khác")
     void testTargetWordSelectorPrioritizesWeakWords() {
-        Flashcard cardWeak1 = new Flashcard(); cardWeak1.setId(1L); cardWeak1.setFrontText("accommodate");
-        Flashcard cardWeak2 = new Flashcard(); cardWeak2.setId(2L); cardWeak2.setFrontText("negotiate");
-        Flashcard cardNormal = new Flashcard(); cardNormal.setId(3L); cardNormal.setFrontText("benefit");
-        Flashcard cardReview = new Flashcard(); cardReview.setId(4L); cardReview.setFrontText("schedule");
+        Flashcard cardWeak1 = new Flashcard(); cardWeak1.setId(1L); cardWeak1.setFrontText("accommodate"); cardWeak1.setBackText("Chứa đựng, đáp ứng"); cardWeak1.isActive = true;
+        Flashcard cardWeak2 = new Flashcard(); cardWeak2.setId(2L); cardWeak2.setFrontText("negotiate"); cardWeak2.setBackText("Đàm phán, thương lượng"); cardWeak2.isActive = true;
+        Flashcard cardNormal = new Flashcard(); cardNormal.setId(3L); cardNormal.setFrontText("benefit"); cardNormal.setBackText("Lợi ích, phúc lợi"); cardNormal.isActive = true;
+        Flashcard cardReview = new Flashcard(); cardReview.setId(4L); cardReview.setFrontText("schedule"); cardReview.setBackText("Lịch trình, kế hoạch"); cardReview.isActive = true;
 
         CardProgress pWeak1 = new CardProgress();
         pWeak1.setCard(cardWeak1);

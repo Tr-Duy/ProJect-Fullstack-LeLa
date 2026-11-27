@@ -34,11 +34,14 @@ class ConversationLevelServiceTest {
     @Mock
     private com.lela.users.UsersRepository usersRepository;
 
+    @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
     private ConversationLevelService levelService;
 
     @BeforeEach
     void setUp() {
-        levelService = new ConversationLevelService(levelRepository, historyRepository, cardProgressRepository, usersRepository);
+        levelService = new ConversationLevelService(levelRepository, historyRepository, cardProgressRepository, usersRepository, deckValidCardService);
     }
 
     @Test
@@ -78,7 +81,8 @@ class ConversationLevelServiceTest {
                 .consecutiveHardCount(0)
                 .build();
 
-        when(cardProgressRepository.countByUserId(1L)).thenReturn(200L); // Cap 600
+        when(deckValidCardService.getValidUserProgressStats(1L))
+                .thenReturn(new com.lela.flashcard.DeckValidCardService.ValidProgressStats(200L, 0L, 0L, 0L)); // Cap 600
 
         int newLevel = levelService.applySessionLevelAdjustment(userLvl, "EASY", 45, 101L);
         // Điểm < 50 -> delta = 0, giữ nguyên 300
@@ -103,7 +107,8 @@ class ConversationLevelServiceTest {
                 .consecutiveHardCount(0)
                 .build();
 
-        when(cardProgressRepository.countByUserId(1L)).thenReturn(200L);
+        when(deckValidCardService.getValidUserProgressStats(1L))
+                .thenReturn(new com.lela.flashcard.DeckValidCardService.ValidProgressStats(200L, 0L, 0L, 0L));
 
         int newLevel = levelService.applySessionLevelAdjustment(userLvl, "HARD", 30, 102L);
         // 100 - 50 = 50, but floor is 100 -> clamped to 100

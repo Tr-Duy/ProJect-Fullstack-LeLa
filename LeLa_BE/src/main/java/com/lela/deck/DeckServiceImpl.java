@@ -29,6 +29,7 @@ public class DeckServiceImpl implements DeckService {
     private final TopicRepository topicRepository;
     private final EntityManager entityManager;
     private final UsersRepository usersRepository;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     @Transactional
     @Override
@@ -169,7 +170,11 @@ public class DeckServiceImpl implements DeckService {
             }
         }
 
-        return DeckResponse.fromEntity(deck);
+        DeckResponse response = DeckResponse.fromEntity(deck);
+        if (deckValidCardService != null && !deckValidCardService.isAdminView()) {
+            response.setTotalCards(deckValidCardService.getValidCards(deck.getId()).size());
+        }
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -203,7 +208,7 @@ public class DeckServiceImpl implements DeckService {
             page = deckRepository.findAccessibleDecksUpToDisplayOrder(maxDisplayOrder != null ? maxDisplayOrder : 1, pageable);
         }
 
-        return page.map(DeckResponse::fromEntity);
+        return mapDeckPage(page);
     }
     
     @Transactional(readOnly = true)
@@ -215,7 +220,20 @@ public class DeckServiceImpl implements DeckService {
         } else {
             page = deckRepository.findByOwnerIdAndIsActiveTrue(ownerId, pageable);
         }
-        return page.map(DeckResponse::fromEntity);
+        return mapDeckPage(page);
+    }
+
+    private Page<DeckResponse> mapDeckPage(Page<Deck> page) {
+        if (deckValidCardService == null || deckValidCardService.isAdminView()) {
+            return page.map(DeckResponse::fromEntity);
+        }
+        java.util.List<Long> deckIds = page.getContent().stream().map(Deck::getId).toList();
+        java.util.Map<Long, Integer> validCounts = deckValidCardService.getValidCardCountsByDeckIds(deckIds);
+        return page.map(deck -> {
+            DeckResponse response = DeckResponse.fromEntity(deck);
+            response.setTotalCards(validCounts.getOrDefault(deck.getId(), 0));
+            return response;
+        });
     }
 
     @Transactional

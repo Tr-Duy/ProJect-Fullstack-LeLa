@@ -30,6 +30,7 @@ public class FlashcardServiceImpl implements FlashcardService {
     private final FlashcardTagRepository flashcardTagRepository;
     private final DeckRepository deckRepository;
     private final EntityManager entityManager;
+    private final DeckValidCardService deckValidCardService;
 
     @Transactional
     @Override
@@ -210,25 +211,73 @@ public class FlashcardServiceImpl implements FlashcardService {
     @Transactional(readOnly = true)
     @Override
     public Page<FlashcardResponse> getFlashcardsByDeck(Long deckId, Pageable pageable) {
-        Page<Flashcard> cardsPage = flashcardRepository.findByDeckIdAndIsActiveTrue(deckId, pageable);
-        List<Long> cardIds = cardsPage.getContent().stream().map(Flashcard::getId).collect(Collectors.toList());
-        java.util.Map<Long, List<Long>> tagIdsByCardId = new java.util.HashMap<>();
-        if (!cardIds.isEmpty()) {
-            List<FlashcardTag> allTags = flashcardTagRepository.findByFlashcardIdIn(cardIds);
-            for (FlashcardTag ft : allTags) {
-                tagIdsByCardId.computeIfAbsent(ft.getFlashcard().getId(), k -> new ArrayList<>()).add(ft.getTag().getId());
-            }
+        if (deckValidCardService.isAdminView()) {
+            return toFlashcardResponsePage(flashcardRepository.findByDeckIdAndIsActiveTrue(deckId, pageable));
         }
-        return cardsPage.map(flashcard -> {
-            List<Long> tagIds = tagIdsByCardId.getOrDefault(flashcard.getId(), Collections.emptyList());
-            return FlashcardResponse.fromEntity(flashcard, tagIds);
-        });
+        List<Flashcard> validCards = deckValidCardService.getValidCards(deckId);
+        return paginateFilteredCards(validCards, pageable);
     }
 
     @Transactional(readOnly = true)
     @Override
     public Page<FlashcardResponse> getFlashcardsByTag(Long tagId, Pageable pageable) {
-        Page<Flashcard> cardsPage = flashcardRepository.findByTagIdAndIsActiveTrue(tagId, pageable);
+        if (deckValidCardService.isAdminView()) {
+            return toFlashcardResponsePage(flashcardRepository.findByTagIdAndIsActiveTrue(tagId, pageable));
+        }
+        List<Flashcard> rawTagged = flashcardRepository.findByTagIdAndIsActiveTrue(tagId, Pageable.unpaged()).getContent();
+        return paginateFilteredCards(deckValidCardService.filterValidCards(rawTagged), pageable);
+    }
+
+    private Page<FlashcardResponse> paginateFilteredCards(List<Flashcard> validCards, Pageable pageable) {
+        List<Flashcard> ordered = applyCardSort(validCards, pageable);
+        if (pageable == null || pageable.isUnpaged()) {
+            return toFlashcardResponsePage(new org.springframework.data.domain.PageImpl<>(ordered));
+        }
+        int total = ordered.size();
+        int start = (int) Math.min(pageable.getOffset(), total);
+        int end = Math.min(start + pageable.getPageSize(), total);
+        List<Flashcard> slice = ordered.subList(start, end);
+        return toFlashcardResponsePage(new org.springframework.data.domain.PageImpl<>(slice, pageable, total));
+    }
+
+    private List<Flashcard> applyCardSort(List<Flashcard> cards, Pageable pageable) {
+        if (cards.isEmpty() || pageable == null || !pageable.getSort().isSorted()) {
+            return cards;
+        }
+        java.util.Comparator<Flashcard> comparator = null;
+        for (org.springframework.data.domain.Sort.Order order : pageable.getSort()) {
+            java.util.Comparator<Flashcard> next = switch (order.getProperty()) {
+                case "cardOrder" -> java.util.Comparator.comparing(
+                        Flashcard::getCardOrder,
+                        java.util.Comparator.nullsLast(Integer::compareTo)
+                );
+                case "frontText" -> java.util.Comparator.comparing(
+                        Flashcard::getFrontText,
+                        java.util.Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
+                );
+                case "createdAt" -> java.util.Comparator.comparing(
+                        Flashcard::getCreatedAt,
+                        java.util.Comparator.nullsLast(java.time.LocalDateTime::compareTo)
+                );
+                default -> java.util.Comparator.comparing(
+                        Flashcard::getId,
+                        java.util.Comparator.nullsLast(Long::compareTo)
+                );
+            };
+            if (order.isDescending()) {
+                next = next.reversed();
+            }
+            comparator = comparator == null ? next : comparator.thenComparing(next);
+        }
+        if (comparator == null) {
+            return cards;
+        }
+        List<Flashcard> copy = new ArrayList<>(cards);
+        copy.sort(comparator);
+        return copy;
+    }
+
+    private Page<FlashcardResponse> toFlashcardResponsePage(Page<Flashcard> cardsPage) {
         List<Long> cardIds = cardsPage.getContent().stream().map(Flashcard::getId).collect(Collectors.toList());
         java.util.Map<Long, List<Long>> tagIdsByCardId = new java.util.HashMap<>();
         if (!cardIds.isEmpty()) {

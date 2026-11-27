@@ -62,6 +62,7 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
     private final com.lela.achievement.AchievementService achievementService;
     private final com.lela.deck.DeckRepository deckRepository;
     private final com.lela.deckenrollment.DeckEnrollmentRepository deckEnrollmentRepository;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
     private final ModelMapper mapper;
     private final com.lela.Quiz.timed.TimedQuizEngine timedQuizEngine;
     private final com.lela.Quiz.timed.VocabularyQuizRewards vocabularyQuizRewards;
@@ -287,10 +288,22 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
 
                 List<com.lela.deckenrollment.domain.DeckEnrollment> userEnrollments = deckEnrollmentRepository
                         .findByUserId(userId, Pageable.unpaged()).getContent();
+                Map<Long, List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
+                        activeDecks.stream().map(com.lela.deck.domain.Deck::getId).toList()
+                );
+                Map<Long, Integer> validMasteredByDeck = deckValidCardService.getValidMasteredCountsByDeckIds(
+                        userId, validCardsByDeck
+                );
                 long completedDecks = userEnrollments.stream()
                         .filter(e -> e.getDeck() != null && e.getDeck().getLevel() != null && Objects.equals(e.getDeck().getLevel().getId(), levelId))
-                        .filter(e -> e.getCompletedAt() != null || e.getStatus() == com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED
-                                || (e.getDeck().getTotalCards() != null && e.getDeck().getTotalCards() > 0 && e.getMasteredCards() >= e.getDeck().getTotalCards()))
+                        .filter(e -> {
+                            Long deckId = e.getDeck().getId();
+                            int validTotal = validCardsByDeck.getOrDefault(deckId, Collections.emptyList()).size();
+                            int validMastered = Math.min(validTotal, validMasteredByDeck.getOrDefault(deckId, 0));
+                            return e.getCompletedAt() != null
+                                    || e.getStatus() == com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED
+                                    || (validTotal > 0 && validMastered >= validTotal);
+                        })
                         .count();
 
                 int requiredDecks = activeDecks.isEmpty() ? 0 : Math.min(15, activeDecks.size());

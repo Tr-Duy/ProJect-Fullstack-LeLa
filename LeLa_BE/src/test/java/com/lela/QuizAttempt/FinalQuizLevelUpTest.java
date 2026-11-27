@@ -79,6 +79,9 @@ public class FinalQuizLevelUpTest {
     @Mock
     private com.lela.deckenrollment.DeckEnrollmentRepository deckEnrollmentRepository;
 
+    @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
 
     @InjectMocks
     private QuizAttemptServiceImpl quizAttemptService;

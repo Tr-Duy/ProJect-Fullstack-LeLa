@@ -51,6 +51,9 @@ public class MyDecksAndDiscoverTest {
     @Mock
     private ModelMapper mapper;
 
+    @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
     @InjectMocks
     private DeckEnrollmentServiceImpl deckEnrollmentService;
 

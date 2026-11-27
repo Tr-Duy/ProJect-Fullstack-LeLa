@@ -46,6 +46,7 @@ public class SrsReviewServiceImpl implements SrsReviewService {
     private final SrsAlgorithmStrategy srsAlgorithmStrategy;
     private final ApplicationEventPublisher eventPublisher;
     private final com.lela.achievement.AchievementService achievementService;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     private Long getCurrentUserId() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -192,8 +193,9 @@ public class SrsReviewServiceImpl implements SrsReviewService {
         long todayCount = srsReviewRepository.countReviewsInPeriod(targetId, now.toLocalDate().atStartOfDay(), now);
         long weekCount = srsReviewRepository.countReviewsInPeriod(targetId, now.minusDays(7), now);
 
-        long totalCardsLearned = cardProgressRepository.countByUserId(targetId);
-        long masteredCards = cardProgressRepository.countByUserIdAndState(targetId, CardProgressState.REVIEW);
+        com.lela.flashcard.DeckValidCardService.ValidProgressStats validStats = deckValidCardService.getValidUserProgressStats(targetId);
+        long totalCardsLearned = validStats.totalCards();
+        long masteredCards = validStats.masteredCards();
 
         ReviewStatsResponse stats = new ReviewStatsResponse();
         stats.setTodayReviews(todayCount);

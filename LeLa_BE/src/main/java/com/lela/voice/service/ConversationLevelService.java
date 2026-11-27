@@ -22,6 +22,7 @@ public class ConversationLevelService {
     private final ConversationLevelHistoryRepository historyRepository;
     private final CardProgressRepository cardProgressRepository;
     private final com.lela.users.UsersRepository usersRepository;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     // Sàn cố định theo band Onboarding ban đầu:
     // A1=100, A2=100 (bậc thấp nhất A2=300), B1=300 (bậc thấp nhất B1=450), B2=450 (bậc thấp nhất B2=650), C1=650 (bậc thấp nhất C1=850)
@@ -131,7 +132,9 @@ public class ConversationLevelService {
             userLvl.setConsecutiveHardCount(0);
         }
 
-        long totalLearned = cardProgressRepository.countByUserId(userLvl.getUserId());
+        long totalLearned = deckValidCardService != null
+                ? deckValidCardService.getValidUserProgressStats(userLvl.getUserId()).totalCards()
+                : cardProgressRepository.countByUserId(userLvl.getUserId());
         int vocabCap = calculateVocabCap(totalLearned);
         int floor = getFloorLevel(userLvl.getInitialBandMin());
 

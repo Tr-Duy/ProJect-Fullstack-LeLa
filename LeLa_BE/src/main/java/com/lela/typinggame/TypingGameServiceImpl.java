@@ -77,6 +77,7 @@ public class TypingGameServiceImpl implements TypingGameService {
     private final UserSubscriptionRepository userSubscriptionRepository;
     private final DailyLearningActivityRepository dailyLearningActivityRepository;
     private final TypingGameAntiCheatValidator antiCheatValidator;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     @Value("${typing-game.stale-timeout-minutes:30}")
     private int staleTimeoutMinutes;
@@ -135,6 +136,10 @@ public class TypingGameServiceImpl implements TypingGameService {
                 .sorted(Comparator.comparing(Deck::getId))
                 .toList();
 
+        Map<Long, List<Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
+                activeDecks.stream().map(Deck::getId).toList()
+        );
+
         List<TypingGameDeckDto> dtos = new ArrayList<>();
 
         for (Deck deck : activeDecks) {
@@ -147,7 +152,7 @@ public class TypingGameServiceImpl implements TypingGameService {
             boolean requiresPro = configOpt.map(TypingGameDeckConfig::getRequiresPro).orElse(false);
             boolean isLocked = requiresPro && !hasPro;
 
-            List<Flashcard> cards = flashcardRepository.findAllByDeckIdAndIsActiveTrue(deck.getId());
+            List<Flashcard> cards = validCardsByDeck.getOrDefault(deck.getId(), Collections.emptyList());
             int totalCards = cards.size();
             if (totalCards == 0) {
                 continue;
@@ -225,9 +230,9 @@ public class TypingGameServiceImpl implements TypingGameService {
         }
 
         // 2. Thuật toán chọn tối đa 200 từ
-        List<Flashcard> allCards = flashcardRepository.findAllByDeckIdAndIsActiveTrue(deck.getId());
+        List<Flashcard> allCards = deckValidCardService.getValidCards(deck.getId());
         if (allCards.isEmpty()) {
-            throw new BadRequestException("Bộ thẻ không có từ vựng nào để chơi");
+            throw new BadRequestException("Bộ thẻ chưa có thẻ hợp lệ");
         }
 
         List<CardProgress> userProgress = cardProgressRepository.findAllByUserId(user.getId());
@@ -292,9 +297,14 @@ public class TypingGameServiceImpl implements TypingGameService {
             List<Deck> otherDecks = deckRepository.findAll().stream()
                     .filter(d -> d.isActive() && !d.getId().equals(deck.getId()))
                     .toList();
+            Map<Long, List<Flashcard>> validOtherCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
+                    otherDecks.stream().map(Deck::getId).toList()
+            );
             for (Deck otherDeck : otherDecks) {
                 if (selectedCards.size() >= 105) break;
-                List<Flashcard> otherCards = flashcardRepository.findAllByDeckIdAndIsActiveTrue(otherDeck.getId());
+                List<Flashcard> otherCards = new ArrayList<>(
+                        validOtherCardsByDeck.getOrDefault(otherDeck.getId(), Collections.emptyList())
+                );
                 Collections.shuffle(otherCards, new Random());
                 for (Flashcard oc : otherCards) {
                     if (pickedIds.add(oc.getId())) {

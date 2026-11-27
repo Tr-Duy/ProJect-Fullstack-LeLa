@@ -48,6 +48,9 @@ public class CardProgressServiceImplTest {
     @Mock
     private HttpServletRequest request;
 
+    @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
     @InjectMocks
     private CardProgressServiceImpl service;
 
@@ -78,7 +81,8 @@ public class CardProgressServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<CardProgress> page = new PageImpl<>(Arrays.asList(entity));
 
-        when(repository.findByUserIdAndDeckId(eq(1L), eq(2L), eq(pageable))).thenReturn(page);
+        when(repository.findByUserIdAndDeckId(eq(1L), eq(2L), eq(Pageable.unpaged()))).thenReturn(page);
+        when(deckValidCardService.getValidCardIds(2L)).thenReturn(java.util.Set.of(1L));
 
         Page<CardProgressSummaryRepponse> result = service.getProgressByDeck(2L, pageable);
 
@@ -90,7 +94,8 @@ public class CardProgressServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<CardProgress> page = new PageImpl<>(Arrays.asList(entity));
 
-        when(repository.findReviewCards(eq(1L), eq(2L), any(LocalDateTime.class), eq(pageable))).thenReturn(page);
+        when(repository.findReviewCards(eq(1L), eq(2L), any(LocalDateTime.class), eq(Pageable.unpaged()))).thenReturn(page);
+        when(deckValidCardService.getValidCardIds(2L)).thenReturn(java.util.Set.of(1L));
 
         Page<CardProgressSummaryRepponse> result = service.getReviewCards(2L, pageable);
 
@@ -102,7 +107,8 @@ public class CardProgressServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<CardProgress> page = new PageImpl<>(Arrays.asList(entity));
 
-        when(repository.findNewCards(eq(1L), eq(2L), eq(CardProgressState.NEW), eq(pageable))).thenReturn(page);
+        when(repository.findNewCards(eq(1L), eq(2L), eq(CardProgressState.NEW), eq(Pageable.unpaged()))).thenReturn(page);
+        when(deckValidCardService.getValidCardIds(2L)).thenReturn(java.util.Set.of(1L));
 
         Page<CardProgressSummaryRepponse> result = service.getNewCards(2L, pageable);
 

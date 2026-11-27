@@ -24,6 +24,7 @@ public class CardProgressServiceImpl implements CardProgressService {
     private final ModelMapper modelMapper;
     private final JwtService jwtService;
     private final HttpServletRequest request;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     private Long getCurrentUserId() {
         String authHeader = request.getHeader("Authorization");
@@ -37,22 +38,57 @@ public class CardProgressServiceImpl implements CardProgressService {
     @Override
     @Transactional(readOnly = true)
     public Page<CardProgressSummaryRepponse> getProgressByDeck(Long deckId, Pageable pageable) {
-        return repository.findByUserIdAndDeckId(getCurrentUserId(), deckId, pageable)
-                .map(this::mapToSummary);
+        return filterAndPaginateByDeck(
+                deckId,
+                repository.findByUserIdAndDeckId(getCurrentUserId(), deckId, Pageable.unpaged()).getContent(),
+                pageable
+        );
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<CardProgressSummaryRepponse> getReviewCards(Long deckId, Pageable pageable) {
-        return repository.findReviewCards(getCurrentUserId(), deckId, LocalDateTime.now(), pageable)
-                .map(this::mapToSummary);
+        return filterAndPaginateByDeck(
+                deckId,
+                repository.findReviewCards(getCurrentUserId(), deckId, LocalDateTime.now(), Pageable.unpaged()).getContent(),
+                pageable
+        );
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<CardProgressSummaryRepponse> getNewCards(Long deckId, Pageable pageable) {
-        return repository.findNewCards(getCurrentUserId(), deckId, CardProgressState.NEW, pageable)
-                .map(this::mapToSummary);
+        return filterAndPaginateByDeck(
+                deckId,
+                repository.findNewCards(getCurrentUserId(), deckId, CardProgressState.NEW, Pageable.unpaged()).getContent(),
+                pageable
+        );
+    }
+
+    private Page<CardProgressSummaryRepponse> filterAndPaginateByDeck(
+            Long deckId,
+            java.util.List<CardProgress> items,
+            Pageable pageable
+    ) {
+        if (items == null || items.isEmpty()) {
+            return new org.springframework.data.domain.PageImpl<>(
+                    java.util.Collections.emptyList(),
+                    pageable != null ? pageable : Pageable.unpaged(),
+                    0
+            );
+        }
+        java.util.Set<Long> validCardIds = deckValidCardService.getValidCardIds(deckId);
+        java.util.List<CardProgressSummaryRepponse> filtered = items.stream()
+                .filter(cp -> cp.getCard() != null && validCardIds.contains(cp.getCard().getId()))
+                .map(this::mapToSummary)
+                .toList();
+        if (pageable == null || pageable.isUnpaged()) {
+            return new org.springframework.data.domain.PageImpl<>(filtered);
+        }
+        int total = filtered.size();
+        int start = (int) Math.min(pageable.getOffset(), total);
+        int end = Math.min(start + pageable.getPageSize(), total);
+        return new org.springframework.data.domain.PageImpl<>(filtered.subList(start, end), pageable, total);
     }
 
     @Override

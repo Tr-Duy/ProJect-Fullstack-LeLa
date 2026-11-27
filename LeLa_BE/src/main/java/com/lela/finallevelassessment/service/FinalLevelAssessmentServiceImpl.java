@@ -53,6 +53,9 @@ public class FinalLevelAssessmentServiceImpl implements FinalLevelAssessmentServ
     private QuizAttemptRepository quizAttemptRepository;
 
     @Autowired
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
+    @Autowired
     private ModelMapper modelMapper;
 
     private Users getCurrentUser() {
@@ -90,17 +93,31 @@ public class FinalLevelAssessmentServiceImpl implements FinalLevelAssessmentServ
                 .filter(e -> e.getDeck() != null)
                 .collect(Collectors.toMap(e -> e.getDeck().getId(), e -> e, (a, b) -> a));
 
+        Map<Long, List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
+                activeDecks.stream().map(Deck::getId).toList()
+        );
+        Map<Long, Integer> validMasteredByDeck = deckValidCardService.getValidMasteredCountsByDeckIds(
+                user.getId(), validCardsByDeck
+        );
+
         List<DeckEligibilityItem> deckItems = new ArrayList<>();
         int completedCount = 0;
 
         for (Deck d : activeDecks) {
             DeckEnrollment en = enrollmentMap.get(d.getId());
+            int validTotal = validCardsByDeck.getOrDefault(d.getId(), List.of()).size();
             boolean isComp = false;
             int mastered = 0;
             if (en != null) {
-                mastered = en.getMasteredCards() != null ? en.getMasteredCards() : 0;
+                int validMastered = validMasteredByDeck.getOrDefault(d.getId(), 0);
+                if (en.getStatus() == DeckEnrollmentStatus.COMPLETED && en.getCompletedAt() != null && validMastered == 0
+                        && en.getMasteredCards() != null && en.getMasteredCards() > 0) {
+                    mastered = Math.min(validTotal, en.getMasteredCards());
+                } else {
+                    mastered = Math.min(validTotal, validMastered);
+                }
                 if (en.getCompletedAt() != null || en.getStatus() == DeckEnrollmentStatus.COMPLETED
-                        || (d.getTotalCards() != null && d.getTotalCards() > 0 && mastered >= d.getTotalCards())) {
+                        || (validTotal > 0 && mastered >= validTotal)) {
                     isComp = true;
                 }
             }
@@ -110,7 +127,7 @@ public class FinalLevelAssessmentServiceImpl implements FinalLevelAssessmentServ
                     .id(d.getId())
                     .deckCode(d.getDeckCode())
                     .title(d.getTitle())
-                    .totalCards(d.getTotalCards())
+                    .totalCards(validTotal)
                     .masteredCards(mastered)
                     .isCompleted(isComp)
                     .build());
@@ -289,7 +306,8 @@ public class FinalLevelAssessmentServiceImpl implements FinalLevelAssessmentServ
 
         enrollment.setStatus(DeckEnrollmentStatus.COMPLETED);
         enrollment.setCompletedAt(LocalDateTime.now());
-        enrollment.setMasteredCards(deck.getTotalCards() != null ? deck.getTotalCards() : 16);
+        int validTotal = deckValidCardService.getValidCards(deck.getId()).size();
+        enrollment.setMasteredCards(validTotal);
         deckEnrollmentRepository.save(enrollment);
 
         return getAssessmentOverview();

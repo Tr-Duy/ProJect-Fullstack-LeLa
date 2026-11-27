@@ -29,6 +29,7 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
     private final DeckEnrollmentRepository repository;
     private final UsersRepository usersRepository; // Inject để tự lấy ID từ Username
     private final EntityManager entityManager;
+    private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
 
     private Long getCurrentUserId() {
@@ -72,7 +73,7 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
             enrollment.setStatus(DeckEnrollmentStatus.ACTIVE);
         }
 
-        return mapToResponse(repository.save(enrollment));
+        return toEnrollmentResponse(repository.save(enrollment));
     }
 
     @Override
@@ -92,35 +93,73 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
                 case ACTIVE -> {}
             }
         }
-        return mapToResponse(repository.save(enrollment));
+        return toEnrollmentResponse(repository.save(enrollment));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<DeckEnrollmentResponse> getUserEnrollList(Pageable pageable) {
-        return repository.findByUserId(getCurrentUserId(), pageable).map(this::mapToResponse);
+        Long userId = getCurrentUserId();
+        return mapEnrollmentPage(userId, repository.findByUserId(userId, pageable));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<DeckEnrollmentResponse> getReviewToday(Pageable pageable) {
-        return repository.findByUserIdAndNextReviewAtLessThanEqual(getCurrentUserId(), LocalDateTime.now(), pageable)
-                .map(this::mapToResponse);
+        Long userId = getCurrentUserId();
+        return mapEnrollmentPage(userId, repository.findByUserIdAndNextReviewAtLessThanEqual(userId, LocalDateTime.now(), pageable));
     }
 
     private void initializeCardProgressForEnrolledDeck(Long userId, Long deckId) {
+        java.util.Set<Long> validCardIds = deckValidCardService.getValidCardIds(deckId);
+        if (validCardIds.isEmpty()) {
+            return;
+        }
         String sql = "INSERT INTO card_progress (user_id, card_id, state, ease_factor, interval_days, repetitions, total_reviews, created_at, updated_at) " +
                 "SELECT :userId, f.id, 'NEW', 2.50, 0, 0, 0, NOW(), NOW() " +
-                "FROM flashcards f WHERE f.deck_id = :deckId " +
+                "FROM flashcards f WHERE f.deck_id = :deckId AND f.id IN (:validCardIds) " +
                 "ON DUPLICATE KEY UPDATE updated_at = NOW()";
 
         entityManager.createNativeQuery(sql)
                 .setParameter("userId", userId)
                 .setParameter("deckId", deckId)
+                .setParameter("validCardIds", validCardIds)
                 .executeUpdate();
     }
 
-    private DeckEnrollmentResponse mapToResponse(DeckEnrollment entity) {
+    private DeckEnrollmentResponse toEnrollmentResponse(DeckEnrollment enrollment) {
+        if (enrollment == null || enrollment.getDeck() == null || enrollment.getDeck().getId() == null) {
+            return mapToResponse(enrollment, java.util.Collections.emptyMap(), java.util.Collections.emptyMap());
+        }
+        Long deckId = enrollment.getDeck().getId();
+        Long userId = enrollment.getUser() != null ? enrollment.getUser().getId() : null;
+        java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validByDeck =
+                deckValidCardService.getValidCardsByDeckIds(java.util.List.of(deckId));
+        java.util.Map<Long, Integer> masteredByDeck =
+                deckValidCardService.getValidMasteredCountsByDeckIds(userId, validByDeck);
+        return mapToResponse(enrollment, validByDeck, masteredByDeck);
+    }
+
+    private Page<DeckEnrollmentResponse> mapEnrollmentPage(Long userId, Page<DeckEnrollment> page) {
+        java.util.List<Long> deckIds = page.getContent().stream()
+                .map(DeckEnrollment::getDeck)
+                .filter(java.util.Objects::nonNull)
+                .map(Deck::getId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validByDeck =
+                deckValidCardService.getValidCardsByDeckIds(deckIds);
+        java.util.Map<Long, Integer> masteredByDeck =
+                deckValidCardService.getValidMasteredCountsByDeckIds(userId, validByDeck);
+        return page.map(entity -> mapToResponse(entity, validByDeck, masteredByDeck));
+    }
+
+    private DeckEnrollmentResponse mapToResponse(
+            DeckEnrollment entity,
+            java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validByDeck,
+            java.util.Map<Long, Integer> masteredByDeck
+    ) {
         DeckEnrollmentResponse response = new DeckEnrollmentResponse();
         response.setId(entity.getId());
         response.setStatus(entity.getStatus());
@@ -130,7 +169,6 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
         response.setDroppedAt(entity.getDroppedAt());
         response.setLastStudiedAt(entity.getLastStudiedAt());
         response.setNextReviewAt(entity.getNextReviewAt());
-        response.setMasteredCards(entity.getMasteredCards());
         response.setNote(entity.getNote());
         response.setCreatedAt(entity.getCreatedAt());
         response.setUpdatedAt(entity.getUpdatedAt());
@@ -139,33 +177,40 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
             response.setUserId(entity.getUser().getId());
         }
         if (entity.getDeck() != null) {
-            response.setDeckId(entity.getDeck().getId());
+            Long deckId = entity.getDeck().getId();
+            int validTotal = validByDeck.getOrDefault(deckId, java.util.Collections.emptyList()).size();
+            int validMastered = masteredByDeck.getOrDefault(deckId, 0);
+            response.setDeckId(deckId);
             response.setDeckTitle(entity.getDeck().getTitle());
             response.setDeckSlug(entity.getDeck().getSlug());
             response.setDeckCoverImageUrl(entity.getDeck().getCoverImageUrl());
-            response.setDeckTotalCards(entity.getDeck().getTotalCards());
+            response.setDeckTotalCards(validTotal);
+            response.setMasteredCards(Math.min(validTotal, validMastered));
             response.setDeckDifficulty(entity.getDeck().getDifficulty());
             if (entity.getDeck().getLevel() != null) {
                 response.setDeckLevelName(entity.getDeck().getLevel().getName());
                 response.setDeckLevelCode(entity.getDeck().getLevel().getCode());
             }
+        } else {
+            response.setMasteredCards(0);
         }
         return response;
     }
 
     @Async
-    @EventListener
-    @Transactional
+    @org.springframework.transaction.event.TransactionalEventListener(
+            phase = org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT,
+            fallbackExecution = true
+    )
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void handleCardProgressEvent(CardProgressEvent event) {
         repository.findByUserIdAndDeckId(event.getUserId(), event.getDeckId()).ifPresent(enrollment -> {
-            if (!event.isWasMastered() && event.isMastered()) {
-                enrollment.setMasteredCards((enrollment.getMasteredCards() != null ? enrollment.getMasteredCards() : 0) + 1);
-                repository.save(enrollment);
-            } else if (event.isWasMastered() && !event.isMastered()) {
-                int current = enrollment.getMasteredCards() != null ? enrollment.getMasteredCards() : 0;
-                enrollment.setMasteredCards(Math.max(0, current - 1));
-                repository.save(enrollment);
-            }
+            java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validByDeck =
+                    deckValidCardService.getValidCardsByDeckIds(java.util.List.of(event.getDeckId()));
+            int validMastered = deckValidCardService.getValidMasteredCountsByDeckIds(event.getUserId(), validByDeck)
+                    .getOrDefault(event.getDeckId(), 0);
+            enrollment.setMasteredCards(validMastered);
+            repository.save(enrollment);
         });
     }
 }
