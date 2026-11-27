@@ -21,7 +21,7 @@ public class QuizQuestionOptionController {
     private final QuizQuestionOptionService service;
 
     @GetMapping
-    //@PreAuthorize("hasAnyRole('ADMIN', 'ACADEMIC_STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR', 'MODERATOR')")
     public ResponseEntity<ApiResponse<Page<QuizQuestionOptionResponse>>> getAll(Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.success(service.findAll(pageable)));
     }

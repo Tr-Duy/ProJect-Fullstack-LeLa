@@ -328,11 +328,22 @@ public class QuizServiceImpl implements QuizService {
                 .orElseThrow(() -> new NotFoundExeception("Quiz not found: " + id));
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isStaff = auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())
+                && auth.getAuthorities().stream().anyMatch(a -> {
+                    String role = a.getAuthority() != null ? a.getAuthority().toUpperCase() : "";
+                    return "ROLE_ADMIN".equals(role) || "ADMIN".equals(role)
+                            || "ROLE_CONTENT_CREATOR".equals(role) || "CONTENT_CREATOR".equals(role)
+                            || "ROLE_MODERATOR".equals(role) || "MODERATOR".equals(role);
+                });
+
         if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
             Users user = usersRepository.findByUsername(auth.getName()).orElse(null);
             boolean isAdmin = isAdmin(user);
+            if (isAdmin) {
+                isStaff = true;
+            }
 
-            if (!isAdmin && user != null && user.getCurrentLevel() != null) {
+            if (!isStaff && user != null && user.getCurrentLevel() != null) {
                 QuizCategory category = quiz.getQuizCategory();
                 if (category == QuizCategory.NORMAL || category == QuizCategory.FINAL) {
                     if (quiz.getLevel() != null && !quiz.getLevel().getId().equals(user.getCurrentLevel().getId())) {
@@ -342,7 +353,11 @@ public class QuizServiceImpl implements QuizService {
             }
         }
 
-        return mapToFullResponse(quiz);
+        QuizResponse res = mapToFullResponse(quiz);
+        if (!isStaff) {
+            res.setQuestions(null);
+        }
+        return res;
     }
 
     @Transactional
