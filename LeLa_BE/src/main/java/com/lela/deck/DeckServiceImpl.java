@@ -64,13 +64,15 @@ public class DeckServiceImpl implements DeckService {
         deck.setViewCount(0L);
         deck.setEnrollmentCount(0L);
 
-        // Thiết lập owner: ưu tiên từ request, nếu không có thì lấy user hiện tại
-        Users owner;
-        if (request.getOwnerId() != null) {
-            owner = entityManager.getReference(Users.class, request.getOwnerId());
-        } else {
-            owner = getCurrentUser();
+        // Thiết lập owner: chỉ Admin mới được gán ownerId cho người dùng khác
+        Users currentUser = getCurrentUser();
+        boolean isAdmin = isUserAdmin(currentUser);
+        if (request.getOwnerId() != null && !request.getOwnerId().equals(currentUser.getId()) && !isAdmin) {
+            throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền tạo bộ thẻ cho người dùng khác.");
         }
+        Users owner = (request.getOwnerId() != null && isAdmin)
+                ? entityManager.getReference(Users.class, request.getOwnerId())
+                : currentUser;
         deck.setOwner(owner);
 
         if (request.getLanguageId() != null) {
@@ -97,6 +99,7 @@ public class DeckServiceImpl implements DeckService {
     public DeckResponse updateDeck(Long id, DeckRequest request) {
         Deck deck = deckRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Deck not found"));
+        deckValidCardService.assertCanManageDeck(deck);
 
         // Chỉ cập nhật các trường được phép
         if (request.getTitle() != null) {
@@ -240,6 +243,7 @@ public class DeckServiceImpl implements DeckService {
     public void deleteDeck(Long id) {
         Deck deck = deckRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Deck not found"));
+        deckValidCardService.assertCanManageDeck(deck);
         
         // Soft delete
         deck.setActive(false);

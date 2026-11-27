@@ -734,4 +734,63 @@ class ValidCardVisibilityTest {
         assertEquals(8, flashcardService.getFlashcardsByDeck(1004L, PageRequest.of(0, 50)).getTotalElements());
         assertEquals(8, studyService.getStudyCards(1004L, "cram").size());
     }
+
+    @Test
+    @DisplayName("7. Kiểm tra phân quyền ghi: Learner không thể mạo danh ownerId hoặc sửa/xóa bộ và thẻ của Admin")
+    void learnerCannotSpoofOwnerIdOrModifyAdminDeckAndFlashcards() {
+        Deck adminDeck = buildDeck(1004L, "System Oxford", 20);
+        adminDeck.setOwner(admin);
+        Flashcard adminCard = validCard(10042L, adminDeck, "abstract", "trừu tượng");
+
+        when(deckRepository.findById(1004L)).thenReturn(Optional.of(adminDeck));
+        when(flashcardRepository.findById(10042L)).thenReturn(Optional.of(adminCard));
+
+        authenticate("test_batch1_user", "ROLE_LEARNER");
+
+        // 1) POST /decks với ownerId của admin (2L) -> bị chặn 403
+        com.lela.deck.dto.DeckRequest spoofDeckReq = new com.lela.deck.dto.DeckRequest();
+        spoofDeckReq.setTitle("Fake System Deck");
+        spoofDeckReq.setOwnerId(1L);
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> deckService.createDeck(spoofDeckReq));
+
+        // 2) PATCH / DELETE bộ thẻ của admin -> bị chặn 403
+        com.lela.deck.dto.DeckRequest patchDeckReq = new com.lela.deck.dto.DeckRequest();
+        patchDeckReq.setTitle("Hacked");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> deckService.updateDeck(1004L, patchDeckReq));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> deckService.deleteDeck(1004L));
+
+        // 3) POST / PATCH / DELETE / Reorder thẻ trên bộ của admin -> bị chặn 403
+        com.lela.flashcard.dto.FlashcardRequest cardReq = new com.lela.flashcard.dto.FlashcardRequest();
+        cardReq.setDeckId(1004L);
+        cardReq.setFrontText("hack");
+        cardReq.setBackText("thử");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> flashcardService.createFlashcard(cardReq));
+
+        // 3b) Bulk pha trộn: thẻ 1 thuộc bộ riêng của learner, thẻ 2 thuộc bộ admin -> phải chặn toàn bộ trước khi save
+        Deck ownDeck = buildDeck(700L, "My Deck", 0);
+        ownDeck.setOwner(learner);
+        when(deckRepository.findById(700L)).thenReturn(Optional.of(ownDeck));
+        com.lela.flashcard.dto.FlashcardRequest ownCardReq = new com.lela.flashcard.dto.FlashcardRequest();
+        ownCardReq.setDeckId(700L);
+        ownCardReq.setFrontText("hello");
+        ownCardReq.setBackText("xin chào");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> flashcardService.bulkCreateFlashcards(List.of(ownCardReq, cardReq)));
+
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> flashcardService.bulkCreateFlashcards(List.of(cardReq)));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> flashcardService.updateFlashcard(10042L, cardReq));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> flashcardService.deleteFlashcard(10042L));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> flashcardService.reorderFlashcards(1004L, List.of(10042L)));
+
+        verify(flashcardRepository, never()).save(any());
+        verify(deckRepository, never()).save(any());
+    }
 }

@@ -74,6 +74,33 @@ public class DeckValidCardService {
         return false;
     }
 
+    /**
+     * Lấy user đang đăng nhập; ném AccessDeniedException (HTTP 403) nếu chưa xác thực.
+     */
+    public Users requireAuthenticatedUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new org.springframework.security.access.AccessDeniedException("Bạn cần đăng nhập để thực hiện thao tác này.");
+        }
+        return usersRepository.findByUsername(auth.getName())
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Không tìm thấy tài khoản đang đăng nhập."));
+    }
+
+    /**
+     * Chỉ chủ sở hữu bộ thẻ hoặc Admin/Staff mới được tạo, sửa, xóa hoặc sắp xếp lại bộ/thẻ.
+     */
+    public void assertCanManageDeck(Deck deck) {
+        Users currentUser = requireAuthenticatedUser();
+        if (isAdminView() || (currentUser.getRoleCodes() != null && currentUser.getRoleCodes().contains("ADMIN"))) {
+            return;
+        }
+        if (deck != null && deck.getOwner() != null && currentUser.getId() != null
+                && currentUser.getId().equals(deck.getOwner().getId())) {
+            return;
+        }
+        throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền chỉnh sửa bộ thẻ này.");
+    }
+
     public boolean isValidCard(Flashcard card) {
         return deckCardFilter.isValidCard(card);
     }

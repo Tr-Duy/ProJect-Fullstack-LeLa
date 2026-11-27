@@ -72,20 +72,27 @@ public class FlashcardServiceImpl implements FlashcardService {
         
         flashcard.setActive(true);
 
+        Users currentUser = deckValidCardService.requireAuthenticatedUser();
+        if (request.getCreatedById() != null && !request.getCreatedById().equals(currentUser.getId()) && !deckValidCardService.isAdminView()) {
+            throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền tạo thẻ dưới tên người dùng khác.");
+        }
+
         if (request.getDeckId() != null) {
             Deck deck = deckRepository.findById(request.getDeckId())
                     .orElseThrow(() -> new RuntimeException("Deck not found"));
+            deckValidCardService.assertCanManageDeck(deck);
             flashcard.setDeck(deck);
             deck.setTotalCards((deck.getTotalCards() != null ? deck.getTotalCards() : 0) + 1);
             deckRepository.save(deck);
+        } else if (!deckValidCardService.isAdminView()) {
+            throw new IllegalArgumentException("deckId không được để trống.");
         }
 
-        if (request.getCreatedById() != null) {
-            Users creator = entityManager.getReference(Users.class, request.getCreatedById());
-            flashcard.setCreatedBy(creator);
-            // Mặc định lúc tạo thì người tạo cũng là người cập nhật
-            flashcard.setUpdatedBy(creator);
-        }
+        Users creator = (request.getCreatedById() != null && deckValidCardService.isAdminView())
+                ? entityManager.getReference(Users.class, request.getCreatedById())
+                : currentUser;
+        flashcard.setCreatedBy(creator);
+        flashcard.setUpdatedBy(creator);
 
         Flashcard savedFlashcard = flashcardRepository.save(flashcard);
 
@@ -115,6 +122,7 @@ public class FlashcardServiceImpl implements FlashcardService {
     public FlashcardResponse updateFlashcard(Long id, FlashcardRequest request) {
         Flashcard flashcard = flashcardRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Flashcard not found"));
+        deckValidCardService.assertCanManageDeck(flashcard.getDeck());
 
         if (request.getFrontText() != null) flashcard.setFrontText(request.getFrontText());
         if (request.getBackText() != null) flashcard.setBackText(request.getBackText());
@@ -297,6 +305,7 @@ public class FlashcardServiceImpl implements FlashcardService {
     public void deleteFlashcard(Long id) {
         Flashcard flashcard = flashcardRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Flashcard not found"));
+        deckValidCardService.assertCanManageDeck(flashcard.getDeck());
         
         flashcard.setActive(false);
         flashcard.setDeletedAt(LocalDateTime.now());
@@ -313,6 +322,23 @@ public class FlashcardServiceImpl implements FlashcardService {
     @Transactional
     @Override
     public List<FlashcardResponse> bulkCreateFlashcards(List<FlashcardRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Users currentUser = deckValidCardService.requireAuthenticatedUser();
+        boolean isAdmin = deckValidCardService.isAdminView();
+        for (FlashcardRequest request : requests) {
+            if (request.getCreatedById() != null && !request.getCreatedById().equals(currentUser.getId()) && !isAdmin) {
+                throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền tạo thẻ dưới tên người dùng khác.");
+            }
+            if (request.getDeckId() != null) {
+                Deck deck = deckRepository.findById(request.getDeckId())
+                        .orElseThrow(() -> new RuntimeException("Deck not found"));
+                deckValidCardService.assertCanManageDeck(deck);
+            } else if (!isAdmin) {
+                throw new IllegalArgumentException("deckId không được để trống.");
+            }
+        }
         List<FlashcardResponse> responses = new ArrayList<>();
         for (FlashcardRequest request : requests) {
             responses.add(createFlashcard(request));
@@ -323,6 +349,9 @@ public class FlashcardServiceImpl implements FlashcardService {
     @Transactional
     @Override
     public void reorderFlashcards(Long deckId, List<Long> flashcardIds) {
+        Deck deck = deckRepository.findById(deckId)
+                .orElseThrow(() -> new RuntimeException("Deck not found"));
+        deckValidCardService.assertCanManageDeck(deck);
         for (int i = 0; i < flashcardIds.size(); i++) {
             Long id = flashcardIds.get(i);
             Flashcard flashcard = flashcardRepository.findById(id).orElse(null);

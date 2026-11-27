@@ -36,10 +36,21 @@ public class DeckServiceImplTest {
     @Mock
     private EntityManager entityManager;
 
+    @Mock
+    private com.lela.users.UsersRepository usersRepository;
+
+    @Mock
+    private com.lela.flashcard.DeckValidCardService deckValidCardService;
+
     @InjectMocks
     private DeckServiceImpl deckService;
 
     private Deck deckEntity;
+
+    @org.junit.jupiter.api.AfterEach
+    void tearDown() {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
 
     @BeforeEach
     void setUp() {
@@ -62,11 +73,20 @@ public class DeckServiceImplTest {
 
         Users owner = new Users();
         owner.setId(10L);
+        owner.setUsername("owner10");
+
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        "owner10",
+                        "pw",
+                        java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_LEARNER"))
+                )
+        );
+        when(usersRepository.findByUsername("owner10")).thenReturn(Optional.of(owner));
 
         Language lang = new Language();
         lang.setId(5L);
 
-        when(entityManager.getReference(Users.class, 10L)).thenReturn(owner);
         when(entityManager.getReference(Language.class, 5L)).thenReturn(lang);
         
         Deck savedDeck = new Deck();
