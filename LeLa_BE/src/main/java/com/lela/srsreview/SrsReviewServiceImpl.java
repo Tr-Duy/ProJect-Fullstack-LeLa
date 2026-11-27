@@ -49,10 +49,28 @@ public class SrsReviewServiceImpl implements SrsReviewService {
     private final com.lela.flashcard.DeckValidCardService deckValidCardService;
 
     private Long getCurrentUserId() {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        org.springframework.security.core.Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User không tồn tại");
+        }
+        String username = auth.getName();
         return usersRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User không tồn tại"))
                 .getId();
+    }
+
+    private Long resolveTargetUserId(Long requestedUserId) {
+        Long currentUserId = getCurrentUserId();
+        if (requestedUserId == null || requestedUserId.equals(currentUserId)) {
+            return currentUserId;
+        }
+        org.springframework.security.core.Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()) || "ADMIN".equalsIgnoreCase(a.getAuthority()));
+        if (isAdmin) {
+            return requestedUserId;
+        }
+        throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền xem dữ liệu ôn tập của người dùng khác.");
     }
 
     @Override
@@ -170,7 +188,7 @@ public class SrsReviewServiceImpl implements SrsReviewService {
     @Override
     @Transactional(readOnly = true)
     public Page<SrsReviewResponse> getReviewHistory(Long userId, Pageable pageable) {
-        Long targetUserId = (userId != null) ? userId : getCurrentUserId();
+        Long targetUserId = resolveTargetUserId(userId);
 
         return srsReviewRepository.findAllByUserId(targetUserId, pageable).map(r -> {
             SrsReviewResponse resp = modelMapper.map(r, SrsReviewResponse.class);
@@ -187,7 +205,7 @@ public class SrsReviewServiceImpl implements SrsReviewService {
     @Override
     @Transactional(readOnly = true)
     public ReviewStatsResponse getReviewStatistics(Long userId) {
-        Long targetId = (userId != null) ? userId : getCurrentUserId();
+        Long targetId = resolveTargetUserId(userId);
         LocalDateTime now = LocalDateTime.now();
 
         long todayCount = srsReviewRepository.countReviewsInPeriod(targetId, now.toLocalDate().atStartOfDay(), now);
