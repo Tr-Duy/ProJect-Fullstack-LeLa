@@ -10,6 +10,10 @@ import com.lela.QuizQuestionOption.dto.QuizQuestionOptionRequest;
 import com.lela.ai.dto.GeminiRequest;
 import com.lela.ai.dto.GeminiResponse;
 import com.lela.ai.exception.AiException;
+import com.lela.common.exception.NotFoundExeception;
+import com.lela.deck.DeckRepository;
+import com.lela.deck.domain.Deck;
+import com.lela.flashcard.DeckValidCardService;
 import com.lela.users.domain.Users;
 import com.lela.users.UsersRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +34,17 @@ public class AiQuizGeneratorService {
     private final ObjectMapper objectMapper;
     private final QuizService quizService;
     private final UsersRepository usersRepository;
+    private final DeckRepository deckRepository;
+    private final DeckValidCardService deckValidCardService;
 
     public QuizResponse generateAndSaveQuiz(String topic, int numberOfQuestions, Long targetDeckId) {
+        if (targetDeckId == null) {
+            throw new IllegalArgumentException("targetDeckId không được để trống.");
+        }
+        Deck targetDeck = deckRepository.findById(targetDeckId)
+                .orElseThrow(() -> new NotFoundExeception("Deck not found: " + targetDeckId));
+        deckValidCardService.assertCanManageDeck(targetDeck);
+
         String prompt = "You are a professional English teacher. Generate exactly " + numberOfQuestions + 
                 " multiple-choice questions for the topic: '" + topic + "'.\n" +
                 "You must return ONLY a raw JSON array of objects without any markdown formatting. " +

@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,6 +22,7 @@ public class TagController {
     private final TagService tagService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR', 'MODERATOR')")
     public ResponseEntity<ApiResponse<TagResponse>> createTag(@Valid @RequestBody TagRequest request) {
         TagResponse response = tagService.createTag(request);
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -28,6 +30,7 @@ public class TagController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR', 'MODERATOR')")
     public ResponseEntity<ApiResponse<TagResponse>> updateTag(
             @PathVariable Long id,
             @Valid @RequestBody TagRequest request) {
@@ -56,6 +59,7 @@ public class TagController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTENT_CREATOR', 'MODERATOR')")
     public ResponseEntity<ApiResponse<Void>> deleteTag(@PathVariable Long id) {
         tagService.deleteTag(id);
         return ResponseEntity.ok(ApiResponse.success(null, "Xóa Tag thành công"));
