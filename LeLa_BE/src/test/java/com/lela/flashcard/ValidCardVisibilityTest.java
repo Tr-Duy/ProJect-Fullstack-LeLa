@@ -133,10 +133,15 @@ class ValidCardVisibilityTest {
         deckCardFilter = new DeckCardFilter();
         flashcardRepository = mock(FlashcardRepository.class);
         cardProgressRepository = mock(CardProgressRepository.class);
-        deckValidCardService = new DeckValidCardService(flashcardRepository, cardProgressRepository, deckCardFilter);
-
         deckRepository = mock(DeckRepository.class);
         usersRepository = mock(UsersRepository.class);
+        deckValidCardService = new DeckValidCardService(
+                flashcardRepository,
+                cardProgressRepository,
+                deckCardFilter,
+                deckRepository,
+                usersRepository
+        );
         flashcardTagRepository = mock(FlashcardTagRepository.class);
 
         when(flashcardTagRepository.findByFlashcardIdIn(anyList())).thenReturn(List.of());
@@ -337,13 +342,16 @@ class ValidCardVisibilityTest {
         assertEquals(8, learnerCards.getTotalElements());
         assertTrue(learnerCards.getContent().stream().allMatch(c -> c.getId() < 10000L));
 
-        // Admin thấy đủ 20 thẻ (gồm 12 placeholder)
+        // Admin và Content Creator thấy đủ 20 thẻ (gồm 12 placeholder)
         authenticate("admin", "ROLE_ADMIN");
         assertEquals(20, deckService.getDeckById(1004L).getTotalCards());
         assertEquals(20, deckService.getAllDecks(null, null, null, null, null, null, null, null, PageRequest.of(0, 20))
                 .getContent().get(0).getTotalCards());
         Page<FlashcardResponse> adminCards = flashcardService.getFlashcardsByDeck(1004L, PageRequest.of(0, 50));
         assertEquals(20, adminCards.getTotalElements());
+
+        authenticate("creator", "ROLE_CONTENT_CREATOR");
+        assertEquals(20, flashcardService.getFlashcardsByDeck(1004L, PageRequest.of(0, 50)).getTotalElements());
     }
 
     @Test
@@ -508,6 +516,7 @@ class ValidCardVisibilityTest {
         enrollment.setStatus(DeckEnrollmentStatus.ACTIVE);
         enrollment.setMasteredCards(11); // Giá trị lệch trong DB gồm 3 REVIEW ẩn
 
+        when(deckRepository.findById(8L)).thenReturn(Optional.of(deck8));
         stubBatchLookup(Map.of(8L, allCards));
         when(flashcardRepository.findAllByDeckIdAndIsActiveTrue(8L)).thenReturn(allCards);
         when(cardProgressRepository.findAllByUserIdAndCardDeckIdInWithCard(eq(491L), anyCollection())).thenReturn(progressRows);
@@ -651,5 +660,78 @@ class ValidCardVisibilityTest {
         List<Flashcard> selectedTargets = targetWordSelector.selectTargetWords(491L);
         assertEquals(4, selectedTargets.size());
         assertTrue(selectedTargets.stream().allMatch(fc -> fc.getId() < 10000L));
+    }
+
+    @Test
+    @DisplayName("6. Bộ tự tạo của learner giữ đủ thẻ >4 từ, trùng front_text và back chứa front; bộ public hệ thống vẫn bị lọc")
+    void learnerOwnedDeck_keepsAllUserCards_whilePublicSystemDeckRemainsFiltered() {
+        com.lela.role.domain.Role learnerRole = new com.lela.role.domain.Role();
+        learnerRole.setId(2L);
+        learnerRole.setRoleCode("LEARNER");
+        learnerRole.setIsActive(true);
+        com.lela.userroleassignment.domain.UserRoleAssignment learnerAssign = new com.lela.userroleassignment.domain.UserRoleAssignment();
+        learnerAssign.setRole(learnerRole);
+        learner.setRoleAssignments(Set.of(learnerAssign));
+
+        com.lela.role.domain.Role adminRole = new com.lela.role.domain.Role();
+        adminRole.setId(1L);
+        adminRole.setRoleCode("ADMIN");
+        adminRole.setIsActive(true);
+        com.lela.userroleassignment.domain.UserRoleAssignment adminAssign = new com.lela.userroleassignment.domain.UserRoleAssignment();
+        adminAssign.setRole(adminRole);
+        admin.setRoleAssignments(Set.of(adminAssign));
+
+        Users otherLearner = new Users();
+        otherLearner.setId(492L);
+        otherLearner.setUsername("other_learner");
+        otherLearner.setRoleAssignments(Set.of(learnerAssign));
+        when(usersRepository.findByUsername("other_learner")).thenReturn(Optional.of(otherLearner));
+
+        Deck learnerDeck = buildDeck(700L, "My Custom Phrases", 4);
+        learnerDeck.setOwner(learner);
+        learnerDeck.setVisibility(com.lela.deck.domain.DeckVisibility.PUBLIC);
+
+        Flashcard longFront = validCard(7001L, learnerDeck, "how are you today my friend", "Hôm nay bạn khỏe không bạn của tôi");
+        Flashcard dupRunNoun = validCard(7002L, learnerDeck, "run", "Chuyến chạy bộ");
+        dupRunNoun.setPartOfSpeech("Noun");
+        Flashcard dupRunVerb = validCard(7003L, learnerDeck, "run", "Chạy");
+        dupRunVerb.setPartOfSpeech("Verb");
+        Flashcard backContainsFront = validCard(7004L, learnerDeck, "email", "Gửi email, thư điện tử");
+        List<Flashcard> learnerCards = List.of(longFront, dupRunNoun, dupRunVerb, backContainsFront);
+
+        Deck systemDeck = buildDeck(1004L, "System Oxford", 20);
+        systemDeck.setOwner(admin);
+        systemDeck.setVisibility(com.lela.deck.domain.DeckVisibility.PUBLIC);
+        List<Flashcard> systemCards = build8ValidPlus12Placeholder(systemDeck, 100L, 10001L);
+
+        when(deckRepository.findById(700L)).thenReturn(Optional.of(learnerDeck));
+        when(deckRepository.findById(1004L)).thenReturn(Optional.of(systemDeck));
+        when(deckRepository.findAllById(anyCollection())).thenReturn(List.of(learnerDeck, systemDeck));
+        when(deckRepository.findByIsActiveTrueAndExamTypeIsNullAndLevelIsNull(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(learnerDeck, systemDeck)));
+        when(flashcardRepository.findAllByDeckIdAndIsActiveTrue(700L)).thenReturn(learnerCards);
+        when(flashcardRepository.findAllByDeckIdAndIsActiveTrue(1004L)).thenReturn(systemCards);
+        stubBatchLookup(Map.of(700L, learnerCards, 1004L, systemCards));
+
+        // Chủ bộ (learner) xem bộ của mình -> thấy đủ cả 4 thẻ; xem bộ hệ thống public -> bị lọc còn 8
+        authenticate("test_batch1_user", "ROLE_LEARNER");
+        when(cardProgressRepository.findAllByUserIdAndDeckId(491L, 700L)).thenReturn(List.of());
+        assertEquals(4, deckService.getDeckById(700L).getTotalCards());
+        assertEquals(4, flashcardService.getFlashcardsByDeck(700L, PageRequest.of(0, 20)).getTotalElements());
+        assertEquals(4, studyService.getStudyCards(700L, "cram").size());
+        assertEquals(8, deckService.getDeckById(1004L).getTotalCards());
+
+        // Người học khác xem bộ public của learner (được chia sẻ/công khai) -> thấy đủ 4 thẻ; xem bộ hệ thống public -> bị lọc còn 8
+        authenticate("other_learner", "ROLE_LEARNER");
+        when(cardProgressRepository.findAllByUserIdAndDeckId(492L, 700L)).thenReturn(List.of());
+        when(cardProgressRepository.findAllByUserIdAndDeckId(492L, 1004L)).thenReturn(List.of());
+
+        Page<DeckResponse> otherDeckList = deckService.getAllDecks(null, null, null, null, null, null, null, null, PageRequest.of(0, 20));
+        assertEquals(4, otherDeckList.getContent().get(0).getTotalCards());
+        assertEquals(8, otherDeckList.getContent().get(1).getTotalCards());
+        assertEquals(4, flashcardService.getFlashcardsByDeck(700L, PageRequest.of(0, 20)).getTotalElements());
+        assertEquals(4, studyService.getStudyCards(700L, "cram").size());
+        assertEquals(8, flashcardService.getFlashcardsByDeck(1004L, PageRequest.of(0, 50)).getTotalElements());
+        assertEquals(8, studyService.getStudyCards(1004L, "cram").size());
     }
 }

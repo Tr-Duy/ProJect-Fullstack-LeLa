@@ -288,9 +288,8 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
 
                 List<com.lela.deckenrollment.domain.DeckEnrollment> userEnrollments = deckEnrollmentRepository
                         .findByUserId(userId, Pageable.unpaged()).getContent();
-                Map<Long, List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
-                        activeDecks.stream().map(com.lela.deck.domain.Deck::getId).toList()
-                );
+                Map<Long, List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck =
+                        deckValidCardService.getValidCardsByDecks(activeDecks);
                 Map<Long, Integer> validMasteredByDeck = deckValidCardService.getValidMasteredCountsByDeckIds(
                         userId, validCardsByDeck
                 );

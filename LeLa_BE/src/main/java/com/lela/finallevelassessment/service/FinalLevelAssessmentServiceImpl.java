@@ -93,9 +93,8 @@ public class FinalLevelAssessmentServiceImpl implements FinalLevelAssessmentServ
                 .filter(e -> e.getDeck() != null)
                 .collect(Collectors.toMap(e -> e.getDeck().getId(), e -> e, (a, b) -> a));
 
-        Map<Long, List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
-                activeDecks.stream().map(Deck::getId).toList()
-        );
+        Map<Long, List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck =
+                deckValidCardService.getValidCardsByDecks(activeDecks);
         Map<Long, Integer> validMasteredByDeck = deckValidCardService.getValidMasteredCountsByDeckIds(
                 user.getId(), validCardsByDeck
         );
@@ -306,7 +305,7 @@ public class FinalLevelAssessmentServiceImpl implements FinalLevelAssessmentServ
 
         enrollment.setStatus(DeckEnrollmentStatus.COMPLETED);
         enrollment.setCompletedAt(LocalDateTime.now());
-        int validTotal = deckValidCardService.getValidCards(deck.getId()).size();
+        int validTotal = deckValidCardService.getValidCards(deck).size();
         enrollment.setMasteredCards(validTotal);
         deckEnrollmentRepository.save(enrollment);
 

@@ -136,9 +136,7 @@ public class TypingGameServiceImpl implements TypingGameService {
                 .sorted(Comparator.comparing(Deck::getId))
                 .toList();
 
-        Map<Long, List<Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
-                activeDecks.stream().map(Deck::getId).toList()
-        );
+        Map<Long, List<Flashcard>> validCardsByDeck = deckValidCardService.getValidCardsByDecks(activeDecks);
 
         List<TypingGameDeckDto> dtos = new ArrayList<>();
 
@@ -230,7 +228,7 @@ public class TypingGameServiceImpl implements TypingGameService {
         }
 
         // 2. Thuật toán chọn tối đa 200 từ
-        List<Flashcard> allCards = deckValidCardService.getValidCards(deck.getId());
+        List<Flashcard> allCards = deckValidCardService.getValidCards(deck);
         if (allCards.isEmpty()) {
             throw new BadRequestException("Bộ thẻ chưa có thẻ hợp lệ");
         }
@@ -297,9 +295,7 @@ public class TypingGameServiceImpl implements TypingGameService {
             List<Deck> otherDecks = deckRepository.findAll().stream()
                     .filter(d -> d.isActive() && !d.getId().equals(deck.getId()))
                     .toList();
-            Map<Long, List<Flashcard>> validOtherCardsByDeck = deckValidCardService.getValidCardsByDeckIds(
-                    otherDecks.stream().map(Deck::getId).toList()
-            );
+            Map<Long, List<Flashcard>> validOtherCardsByDeck = deckValidCardService.getValidCardsByDecks(otherDecks);
             for (Deck otherDeck : otherDecks) {
                 if (selectedCards.size() >= 105) break;
                 List<Flashcard> otherCards = new ArrayList<>(

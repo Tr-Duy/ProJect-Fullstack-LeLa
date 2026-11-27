@@ -8,6 +8,9 @@ public interface UsersRepository extends JpaRepository<Users, Long> {
         @org.springframework.data.jpa.repository.EntityGraph(attributePaths = { "currentLevel" })
         Optional<Users> findByUsername(String username);
 
+        @org.springframework.data.jpa.repository.Query("SELECT DISTINCT u FROM Users u LEFT JOIN FETCH u.roleAssignments ra LEFT JOIN FETCH ra.role WHERE u.id IN :ids")
+        java.util.List<Users> findAllByIdInWithRoles(@org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids);
+
         @Override
         @org.springframework.data.jpa.repository.EntityGraph(attributePaths = { "currentLevel" })
         Optional<Users> findById(Long id);

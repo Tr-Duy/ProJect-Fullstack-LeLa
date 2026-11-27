@@ -131,25 +131,21 @@ public class DeckEnrollmentServiceImpl implements DeckEnrollmentService {
         if (enrollment == null || enrollment.getDeck() == null || enrollment.getDeck().getId() == null) {
             return mapToResponse(enrollment, java.util.Collections.emptyMap(), java.util.Collections.emptyMap());
         }
-        Long deckId = enrollment.getDeck().getId();
         Long userId = enrollment.getUser() != null ? enrollment.getUser().getId() : null;
         java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validByDeck =
-                deckValidCardService.getValidCardsByDeckIds(java.util.List.of(deckId));
+                deckValidCardService.getValidCardsByDecks(java.util.List.of(enrollment.getDeck()));
         java.util.Map<Long, Integer> masteredByDeck =
                 deckValidCardService.getValidMasteredCountsByDeckIds(userId, validByDeck);
         return mapToResponse(enrollment, validByDeck, masteredByDeck);
     }
 
     private Page<DeckEnrollmentResponse> mapEnrollmentPage(Long userId, Page<DeckEnrollment> page) {
-        java.util.List<Long> deckIds = page.getContent().stream()
+        java.util.List<Deck> decks = page.getContent().stream()
                 .map(DeckEnrollment::getDeck)
                 .filter(java.util.Objects::nonNull)
-                .map(Deck::getId)
-                .filter(java.util.Objects::nonNull)
-                .distinct()
                 .toList();
         java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validByDeck =
-                deckValidCardService.getValidCardsByDeckIds(deckIds);
+                deckValidCardService.getValidCardsByDecks(decks);
         java.util.Map<Long, Integer> masteredByDeck =
                 deckValidCardService.getValidMasteredCountsByDeckIds(userId, validByDeck);
         return page.map(entity -> mapToResponse(entity, validByDeck, masteredByDeck));

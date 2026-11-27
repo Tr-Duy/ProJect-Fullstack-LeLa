@@ -172,7 +172,7 @@ public class DeckServiceImpl implements DeckService {
 
         DeckResponse response = DeckResponse.fromEntity(deck);
         if (deckValidCardService != null && !deckValidCardService.isAdminView()) {
-            response.setTotalCards(deckValidCardService.getValidCards(deck.getId()).size());
+            response.setTotalCards(deckValidCardService.getValidCards(deck).size());
         }
         return response;
     }
@@ -227,8 +227,7 @@ public class DeckServiceImpl implements DeckService {
         if (deckValidCardService == null || deckValidCardService.isAdminView()) {
             return page.map(DeckResponse::fromEntity);
         }
-        java.util.List<Long> deckIds = page.getContent().stream().map(Deck::getId).toList();
-        java.util.Map<Long, Integer> validCounts = deckValidCardService.getValidCardCountsByDeckIds(deckIds);
+        java.util.Map<Long, Integer> validCounts = deckValidCardService.getValidCardCountsByDecks(page.getContent());
         return page.map(deck -> {
             DeckResponse response = DeckResponse.fromEntity(deck);
             response.setTotalCards(validCounts.getOrDefault(deck.getId(), 0));

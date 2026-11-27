@@ -47,9 +47,7 @@ public class StudyServiceImpl implements StudyService {
         Deck deck = deckRepository.findById(deckId)
                 .orElseThrow(() -> new NotFoundExeception("Bộ thẻ không tồn tại"));
 
-        List<Flashcard> allCards = deckValidCardService.filterValidCards(
-                flashcardRepository.findAllByDeckIdAndIsActiveTrue(deck.getId())
-        );
+        List<Flashcard> allCards = deckValidCardService.getValidCards(deck);
         if (allCards.isEmpty()) {
             return Collections.emptyList();
         }

@@ -121,11 +121,11 @@ public class LearningContextBuilder {
                             .filter(d -> d.isActive && d.getLevel() != null && Objects.equals(d.getLevel().getId(), targetLevelId))
                             .toList();
 
-            java.util.Set<Long> deckIdsForStats = new java.util.LinkedHashSet<>();
-            userEnrollments.stream().map(DeckEnrollment::getDeck).filter(Objects::nonNull).map(Deck::getId).forEach(deckIdsForStats::add);
-            activeDecks.stream().map(Deck::getId).forEach(deckIdsForStats::add);
+            java.util.List<Deck> decksForStats = new java.util.ArrayList<>();
+            userEnrollments.stream().map(DeckEnrollment::getDeck).filter(Objects::nonNull).forEach(decksForStats::add);
+            decksForStats.addAll(activeDecks);
             java.util.Map<Long, java.util.List<com.lela.flashcard.domain.Flashcard>> validCardsByDeck =
-                    deckValidCardService.getValidCardsByDeckIds(deckIdsForStats);
+                    deckValidCardService.getValidCardsByDecks(decksForStats);
             java.util.Map<Long, Integer> validMasteredByDeck =
                     deckValidCardService.getValidMasteredCountsByDeckIds(user.getId(), validCardsByDeck);
 

@@ -225,7 +225,7 @@ public class FlashcardServiceImpl implements FlashcardService {
             return toFlashcardResponsePage(flashcardRepository.findByTagIdAndIsActiveTrue(tagId, pageable));
         }
         List<Flashcard> rawTagged = flashcardRepository.findByTagIdAndIsActiveTrue(tagId, Pageable.unpaged()).getContent();
-        return paginateFilteredCards(deckValidCardService.filterValidCards(rawTagged), pageable);
+        return paginateFilteredCards(deckValidCardService.filterVisibleMixedCards(rawTagged), pageable);
     }
 
     private Page<FlashcardResponse> paginateFilteredCards(List<Flashcard> validCards, Pageable pageable) {

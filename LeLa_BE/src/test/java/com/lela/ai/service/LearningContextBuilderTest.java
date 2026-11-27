@@ -37,7 +37,7 @@ class LearningContextBuilderTest {
         when(quizzes.findByUserIdAndQuizQuizCategoryAndQuizLevelIdOrderByStartedAtDesc(anyLong(),any(),anyLong())).thenReturn(List.of());
         var validCardService=mock(DeckValidCardService.class);
         var validCards=java.util.stream.IntStream.range(0,16).mapToObj(i->new Flashcard()).toList();
-        when(validCardService.getValidCardsByDeckIds(any())).thenReturn(java.util.Map.of(1L,validCards));
+        when(validCardService.getValidCardsByDecks(any())).thenReturn(java.util.Map.of(1L,validCards));
         when(validCardService.getValidMasteredCountsByDeckIds(eq(7L),any())).thenReturn(java.util.Map.of(1L,4));
         var builder=new LearningContextBuilder(new ObjectMapper(),mock(DailyLearningActivityRepository.class),daily,decks,enrollments,quizzes,validCardService);
         var context=builder.buildContextObjectForUser(user);
