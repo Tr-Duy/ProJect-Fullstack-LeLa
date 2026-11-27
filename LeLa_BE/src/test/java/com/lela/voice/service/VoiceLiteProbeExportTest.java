@@ -12,7 +12,7 @@ import java.nio.file.*;
 import java.util.*;
 
 @SpringBootTest
-@ActiveProfiles("dev")
+@ActiveProfiles("test")
 @EnabledIfEnvironmentVariable(named = "VOICE_LITE_EXPERIMENT", matches = "1")
 class VoiceLiteProbeExportTest {
     @Autowired VoiceAiService ai;

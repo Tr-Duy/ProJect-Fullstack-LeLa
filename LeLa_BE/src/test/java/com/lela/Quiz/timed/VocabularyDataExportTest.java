@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** Explicit read-only export, using exactly the same inspection as production generation. */
-@SpringBootTest @ActiveProfiles("dev") @Transactional(readOnly = true)
+@SpringBootTest @ActiveProfiles("test") @Transactional(readOnly = true)
 @EnabledIfSystemProperty(named = "vocabulary.audit.dir", matches = ".+")
 class VocabularyDataExportTest {
     @Autowired VocabularyRepository repository;

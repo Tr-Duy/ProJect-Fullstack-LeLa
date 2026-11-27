@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest @ActiveProfiles("dev") @Transactional
+@SpringBootTest @ActiveProfiles("test") @Transactional
 class TimedVocabularyIntegrationTest {
     @Autowired TimedQuizEngine engine;
     @Autowired TimedQuizStateRepository states;
