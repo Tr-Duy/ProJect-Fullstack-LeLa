@@ -13,7 +13,7 @@ public class TimedQuizProperties {
     private boolean matchingEnabled = true;
     private int questionSeconds = 20;
     private int screenSeconds = 60;
-    private int questionCount = 20;
+    private int questionCount = 10;
     private int screenCount = 5;
     private int toleranceSeconds = 2;
     private BigDecimal pairPoints = BigDecimal.ONE;

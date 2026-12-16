@@ -75,6 +75,9 @@ public class VoiceConversationIntegrationTest {
 
     @Autowired private com.lela.dailylearningactivity.DailyLearningActivityRepository dailyActivityRepository;
     @Autowired private com.lela.voice.config.VoiceConfigurationProperties voiceProps;
+    @Autowired private com.lela.deckenrollment.DeckEnrollmentRepository deckEnrollmentRepository;
+    @Autowired private com.lela.deck.DeckRepository deckRepository;
+    @Autowired private com.lela.voice.repository.ConversationScenarioRepository scenarioRepository;
 
     @BeforeEach
     void setUp() {
@@ -82,13 +85,36 @@ public class VoiceConversationIntegrationTest {
         testUser = usersRepository.findByUsername("admin")
                 .orElseThrow(() -> new IllegalStateException("Test user admin not found"));
 
+        // Voice now requires an enrolled topic; make the fixture satisfy the current product prerequisite.
+        var candidates = scenarioRepository.findByIsActiveTrue().stream().filter(s -> s.getTopic() != null)
+                .filter(s -> !scenarioRepository.findActiveForLevelAndTopics(200, List.of(s.getTopic().getId())).isEmpty()).toList();
+        var initialTopics = deckEnrollmentRepository.findTopicIdsForUser(testUser.getId(), List.of(
+                com.lela.deckenrollment.domain.DeckEnrollmentStatus.ACTIVE,
+                com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED));
+        if (initialTopics.stream().noneMatch(topicId -> candidates.stream()
+                .anyMatch(s -> topicId.equals(s.getTopic().getId())))) {
+            var deck = deckRepository.findAll().stream().filter(d -> d.getTopic() != null
+                            && candidates.stream().anyMatch(s -> d.getTopic().getId().equals(s.getTopic().getId())))
+                    .findFirst().orElseThrow(() -> new IllegalStateException("No enrolled topic deck with level 200 voice scenario"));
+            var enrollment = new com.lela.deckenrollment.domain.DeckEnrollment();
+            enrollment.setUser(testUser); enrollment.setDeck(deck);
+            enrollment.setStatus(com.lela.deckenrollment.domain.DeckEnrollmentStatus.ACTIVE);
+            enrollment.setEnrolledAt(LocalDateTime.now());
+            deckEnrollmentRepository.saveAndFlush(enrollment);
+        }
+        var enrolledTopics = deckEnrollmentRepository.findTopicIdsForUser(testUser.getId(), List.of(
+                com.lela.deckenrollment.domain.DeckEnrollmentStatus.ACTIVE,
+                com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED));
+        assertThat(enrolledTopics).isNotEmpty();
+        assertThat(scenarioRepository.findActiveForLevelAndTopics(200, enrolledTopics)).isNotEmpty();
+
         // Reset level về 200 để các test case có giá trị ban đầu độc lập, ổn định
-        userConversationLevelRepository.findByUserId(testUser.getId())
-                .ifPresent(lvl -> {
-                    lvl.setCurrentLevel(200);
-                    lvl.setConsecutiveHardCount(0);
-                    userConversationLevelRepository.save(lvl);
-                });
+        var level = userConversationLevelRepository.findByUserId(testUser.getId())
+                .orElseGet(() -> com.lela.voice.domain.UserConversationLevel.builder()
+                        .userId(testUser.getId()).user(testUser).build());
+        level.setCurrentLevel(200);
+        level.setConsecutiveHardCount(0);
+        userConversationLevelRepository.saveAndFlush(level);
 
         // Hủy bất kỳ session IN_PROGRESS nào trước đó để không bị kẹt hạn mức
         sessionRepository.findInProgressSessionByUserId(testUser.getId())

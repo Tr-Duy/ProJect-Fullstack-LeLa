@@ -27,6 +27,7 @@ import java.util.*;
 
 @Service @RequiredArgsConstructor
 public class TimedQuizEngine {
+    public record DeckAvailability(int validCardCount, int availableItems, boolean available, String lockReason) {}
     private final TimedQuizProperties config;
     private final VocabularyRepository vocabulary;
     private final VocabularyGenerator generator;
@@ -125,6 +126,25 @@ public class TimedQuizEngine {
         return start(type, deckId);
     }
 
+    @Transactional(readOnly = true)
+    public DeckAvailability deckAvailability(String type, Long deckId) {
+        boolean meaning = "MULTIPLE_CHOICE_MEANING".equals(type);
+        if (deckId == null || !(meaning || "MATCHING_PAIRS".equals(type)))
+            throw new IllegalArgumentException("deckId/format không hợp lệ");
+        var deck = deckRepository.findById(deckId).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bộ thẻ."));
+        deckAccess.assertCanAccessDeck(deck);
+        int valid = generator.clean(vocabulary.findActiveDeckCards(deckId)).size();
+        var format = meaning ? com.lela.Quiz.domain.QuizFormat.VOCAB_CHOICE : com.lela.Quiz.domain.QuizFormat.VOCAB_MATCH;
+        String defaultCode = (meaning ? "VOCAB-CHOICE-DECK-" : "VOCAB-MATCH-DECK-") + deckId;
+        Quiz quiz = quizzes.findFirstByDeckIdAndFormatAndSystemGeneratedTrueAndIsActiveTrueAndDeletedAtIsNullAndQuizCodeNotOrderByIdDesc(deckId, format, defaultCode).orElse(null);
+        int requested = meaning
+                ? (quiz != null && quiz.getGeneratedQuestionCount() != null ? quiz.getGeneratedQuestionCount() : config.getQuestionCount())
+                : (quiz != null && quiz.getGeneratedRoundCount() != null ? quiz.getGeneratedRoundCount() : config.getScreenCount());
+        int available = valid < 4 ? 0 : meaning ? Math.min(requested, valid) : Math.min(requested, valid / 4);
+        return new DeckAvailability(valid, available, valid >= 4,
+                valid >= 4 ? null : "Bộ thẻ hiện có " + valid + " thẻ hợp lệ; cần ít nhất 4 thẻ.");
+    }
+
     private View start(String type, Long deckId) {
         boolean meaning = type.equals("MULTIPLE_CHOICE_MEANING");
         if (!(meaning || type.equals("MATCHING_PAIRS")) || (meaning ? !config.isMultipleChoiceEnabled() : !config.isMatchingEnabled()))
@@ -140,25 +160,34 @@ public class TimedQuizEngine {
         List<VocabularyGenerator.Word> words = generator.clean(source);
         if (deckId != null && words.size() < 4) throw new IllegalStateException(
                 "Bộ thẻ chưa đủ từ hợp lệ để mở bài (cần tối thiểu 4, hiện có " + words.size() + ").");
-        int requested = meaning ? config.getQuestionCount() : config.getScreenCount();
-        int count = deckId == null ? requested : meaning ? Math.min(requested, words.size()) : Math.min(requested, words.size() / 4);
-        List<VocabularyGenerator.Item> items = generator.generate(type, words, count, deckId == null);
+        var format = meaning ? com.lela.Quiz.domain.QuizFormat.VOCAB_CHOICE : com.lela.Quiz.domain.QuizFormat.VOCAB_MATCH;
         String quizCode = deckId == null ? (meaning ? "VOCAB-MEANING-V1" : "VOCAB-MATCHING-V1")
                 : (meaning ? "VOCAB-CHOICE-DECK-" : "VOCAB-MATCH-DECK-") + deckId;
-        Quiz quiz = quizzes.findByQuizCode(quizCode).orElseGet(() -> {
+        Quiz quiz = deckId == null ? null : quizzes.findFirstByDeckIdAndFormatAndSystemGeneratedTrueAndIsActiveTrueAndDeletedAtIsNullAndQuizCodeNotOrderByIdDesc(deckId, format, quizCode).orElse(null);
+        int requested = meaning
+                ? (quiz != null && quiz.getGeneratedQuestionCount() != null ? quiz.getGeneratedQuestionCount() : config.getQuestionCount())
+                : (quiz != null && quiz.getGeneratedRoundCount() != null ? quiz.getGeneratedRoundCount() : config.getScreenCount());
+        int itemSeconds = quiz != null && quiz.getTimeLimitSeconds() != null ? quiz.getTimeLimitSeconds()
+                : meaning ? config.getQuestionSeconds() : config.getScreenSeconds();
+        int count = deckId == null ? requested : meaning ? Math.min(requested, words.size()) : Math.min(requested, words.size() / 4);
+        List<VocabularyGenerator.Item> items = generator.generate(type, words, count, deckId == null);
+        if (quiz == null) quiz = quizzes.findByQuizCode(quizCode).orElse(null);
+        if (quiz == null) {
             Quiz created = new Quiz(); created.setQuizCode(quizCode);
             created.setTitle(meaning ? "Trắc nghiệm từ vựng" : "Ghép cặp từ - định nghĩa");
             created.setDescription("Đề tự sinh từ bộ thẻ"); created.setQuizType(meaning
                     ? com.lela.Quiz.domain.QuizType.MULTIPLE_CHOICE_MEANING
                     : com.lela.Quiz.domain.QuizType.MATCHING_PAIRS);
             created.setQuizCategory(deckId == null ? com.lela.Quiz.domain.QuizCategory.NORMAL : com.lela.Quiz.domain.QuizCategory.NORMAL);
-            created.setFormat(meaning ? com.lela.Quiz.domain.QuizFormat.VOCAB_CHOICE : com.lela.Quiz.domain.QuizFormat.VOCAB_MATCH);
+            created.setFormat(format);
             created.setSystemGenerated(true); created.setIsActive(true); created.setPassScore(new BigDecimal("70"));
+            created.setTimeLimitSeconds(itemSeconds);
+            if (meaning) created.setGeneratedQuestionCount(requested); else created.setGeneratedRoundCount(requested);
             if (deckId != null) created.setDeck(source.getFirst().getDeck());
             created.setLevel(deckId != null ? source.getFirst().getDeck().getLevel() : null);
             created.setCreatedBy(user);
-            return quizzes.save(created);
-        });
+            quiz = quizzes.save(created);
+        }
         QuizAttempt attempt = new QuizAttempt();
         attempt.setQuiz(quiz); attempt.setUser(user); attempt.setPublicId(UUID.randomUUID().toString());
         attempt.setStartedAt(LocalDateTime.now()); attempt.setLevelAtAttempt(user.getCurrentLevel());
@@ -174,7 +203,7 @@ public class TimedQuizEngine {
             question.setAttempt(attempt); question.setQuestionType(QuestionType.valueOf(type));
             question.setQuestionText(meaning ? item.words().getFirst().meaning() : quiz.getTitle());
             question.setPoints(meaning ? 1 : Math.max(1, config.getPairPoints().multiply(BigDecimal.valueOf(4)).intValue()));
-            question.setQuestionTimeLimitSeconds(meaning ? config.getQuestionSeconds() : config.getScreenSeconds());
+            question.setQuestionTimeLimitSeconds(itemSeconds);
             question.setDisplayOrder(order++); question = questions.save(question);
             Screen screen = new Screen();
             screen.setQuestionId(question.getId()); screen.setType(type); screen.setPrompt(question.getQuestionText());

@@ -1,7 +1,7 @@
 import { TimedVocabularyQuiz } from '../components/TimedVocabularyQuiz';
 import { useEffect, useState } from 'react';
 import { App, Button, Skeleton } from 'antd';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { quizAttemptsApi } from '../api/quiz-attempts.api';
 import { normalizeQuizId } from '../utils/quiz-attempts';
@@ -14,6 +14,7 @@ interface QuizAnswerSubmitRequest {
 }
 
 import { onboardingApi } from '../../users/api/onboarding.api';
+import { useAuth } from '../../../shared/providers/AuthProvider';
 
 interface QuizAttemptNavigationState {
   attemptData?: any;
@@ -25,6 +26,8 @@ export function QuizAttemptPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { message } = App.useApp();
+  const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
   const navigationState = location.state as QuizAttemptNavigationState | null;
   const initialAttemptData = navigationState?.attemptData;
   const numericQuizId = normalizeQuizId(quizId);
@@ -102,6 +105,17 @@ export function QuizAttemptPage() {
       return { submitRes, placementData, category };
     },
     onSuccess: (result) => {
+      void Promise.allSettled([
+        queryClient.invalidateQueries({ queryKey: ['my-quiz-attempts'] }),
+        queryClient.invalidateQueries({ queryKey: ['quiz-roadmap'] }),
+        queryClient.invalidateQueries({ queryKey: ['deck-quizzes'] }),
+        queryClient.invalidateQueries({ queryKey: ['profile'] }),
+        queryClient.invalidateQueries({ queryKey: ['auth', 'me'] }),
+        queryClient.invalidateQueries({ queryKey: ['daily-activity'] }),
+        queryClient.invalidateQueries({ queryKey: ['leaderboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      ]);
+      void refreshUser();
       message.success('Nộp bài thành công!');
       navigate(`/quiz-attempts/${attemptData.publicId}/result`, {
         replace: true,

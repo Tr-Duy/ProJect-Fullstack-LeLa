@@ -22,14 +22,16 @@ export function QuizzesPage() {
     queryKey: ['quiz-roadmap'], queryFn: quizzesApi.getRoadmap, staleTime: 30_000,
   });
   const roadmap = data?.data;
-  const groups = GROUPS.filter(group => !selectedCategory || group.category === selectedCategory)
+  const normalizedCategory = selectedCategory === 'FINAL' ? 'FINAL_LEVEL' : selectedCategory;
+  const groups = GROUPS.filter(group => !normalizedCategory || group.category === normalizedCategory)
     .map(group => ({ ...group, items: (roadmap?.[group.key] || []) as QuizCard[] }));
 
   return <main className="mx-auto min-h-screen max-w-7xl bg-[#F4F3EE] p-4 md:p-8">
     <header className="mb-7 rounded-[var(--radius-card)] border-4 border-[var(--border)] bg-white p-6 shadow-[var(--shadow-md)]">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><h1 className="text-3xl font-black text-[#2B1B0E] md:text-4xl">Lộ trình &amp; bài thi</h1>
-          <p className="mt-2 text-base font-medium text-gray-600">Trình độ hiện tại: {roadmap?.currentLevel || user?.currentLevel?.name || 'Chưa xác định'}{roadmap?.nextLevel ? ` · Mục tiêu tiếp theo: ${roadmap.nextLevel}` : ''}</p></div>
+          <p className="mt-2 text-base font-medium text-gray-600">Trình độ hiện tại: {roadmap?.currentLevel || user?.currentLevel?.name || 'Chưa xác định'}{roadmap?.nextLevel ? ` · Mục tiêu tiếp theo: ${roadmap.nextLevel}` : ''}</p>
+          <p className="mt-2 text-sm font-semibold text-gray-600">Điều kiện lên cấp: {roadmap?.completedDecks ?? 0}/{roadmap?.requiredCompletedDecks ?? 0} bộ thẻ · {roadmap?.currentXp ?? user?.xpTotal ?? 0}/{roadmap?.requiredXp ?? 0} XP</p></div>
         <Button onClick={() => navigate('/my-quiz-attempts')} className="h-11 min-h-11 font-bold">Lịch sử bài thi</Button>
       </div>
     </header>

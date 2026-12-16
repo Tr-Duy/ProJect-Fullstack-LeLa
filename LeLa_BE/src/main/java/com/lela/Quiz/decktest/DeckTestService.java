@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface DeckTestService {
     DeckTestStatusResponse getDeckTestStatus(Long deckId);
+    DeckTestStatusResponse getDeckTestStatusForRoadmap(Long deckId);
     List<DeckTestStatusResponse> getMyDeckTestsOverview();
     TimedQuizEngine.View startDeckTest(Long deckId);
     QuizAttemptDetailResponse submitDeckTest(Long attemptId, QuizSubmitRequest request);

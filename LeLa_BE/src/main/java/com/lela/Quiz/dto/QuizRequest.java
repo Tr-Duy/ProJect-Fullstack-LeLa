@@ -49,6 +49,14 @@ public class QuizRequest {
     @Min(value = 1, message = "Thời gian tối thiểu 1 giây")
     private Integer timeLimitSeconds;
 
+    @Min(value = 1, message = "Số câu phải từ 1 trở lên")
+    @Max(value = 100, message = "Số câu tối đa là 100")
+    private Integer generatedQuestionCount;
+
+    @Min(value = 1, message = "Số vòng phải từ 1 trở lên")
+    @Max(value = 25, message = "Số vòng tối đa là 25")
+    private Integer generatedRoundCount;
+
     @Min(value = 0, message = "Điểm tối thiểu 0")
     @Max(value = 100, message = "Điểm tối đa 100")
     @Builder.Default

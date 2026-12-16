@@ -7,6 +7,7 @@ import { quizAttemptsApi } from '../api/quiz-attempts.api';
 import { timedVocabularyApi } from '../api/timed-vocabulary.api';
 import { useTimedVocabularyQuiz, vocabularyModes } from './useTimedVocabularyQuiz';
 import type { QuizCell, TimedQuizView, VocabularyMode } from './useTimedVocabularyQuiz';
+import { useAuth } from '../../../shared/providers/AuthProvider';
 
 export function VocabularyQuizLauncher() {
   const { data: modes } = useQuery({ queryKey: ['vocabulary-modes'], queryFn: timedVocabularyApi.modes });
@@ -36,6 +37,7 @@ export function TimedVocabularyQuiz({ initial, onExit, legacyAnswers = [] }: { i
   const { view, remaining, busy, error, hidden, selection, wrong, choose, act } = quiz;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
   const speech = useSpeechSynthesis();
   const [exiting, setExiting] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -54,7 +56,9 @@ export function TimedVocabularyQuiz({ initial, onExit, legacyAnswers = [] }: { i
     try {
       await quizAttemptsApi.submitAttempt(view.attemptId, { answers: legacyAnswers, abandoned });
       await Promise.allSettled([['profile'], ['auth', 'me'], ['daily-activity', 'today'],
-        ['daily-activity', 'history'], ['my-quiz-attempts']].map(queryKey => queryClient.invalidateQueries({ queryKey })));
+        ['daily-activity', 'history'], ['my-quiz-attempts'], ['quiz-roadmap'], ['deck-quizzes'],
+        ['leaderboard'], ['dashboard']].map(queryKey => queryClient.invalidateQueries({ queryKey })));
+      await refreshUser();
       navigate(`/quiz-attempts/${view.publicId}/result`, { replace: true });
       onExit();
     } catch { setFinishError('Chưa nộp được bài. Bấm lại để thử nộp.'); }

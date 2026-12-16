@@ -211,6 +211,7 @@ export function QuizzesAdminPage() {
                 <th className="px-4 py-3.5">Äáº¡t</th>
                 <th className="px-4 py-3.5">TrĂ¬nh Ä‘á»™ (Level)</th>
                 <th className="px-4 py-3.5">Bá»™ tháº» (Deck)</th>
+                <th className="px-4 py-3.5">Dạng bài</th>
                 <th className="px-4 py-3.5">Tráº¡ng thĂ¡i</th>
                 <th className="px-4 py-3.5 text-right">HĂ nh Ä‘á»™ng</th>
               </tr>
@@ -260,6 +261,7 @@ export function QuizzesAdminPage() {
                     <td className="px-4 py-3 text-gray-800 text-xs font-medium">
                       {decks.find((deck) => deck.id === quiz.deckId)?.title || (quiz.deckId ? `Deck #${quiz.deckId}` : '--')}
                     </td>
+                    <td className="px-4 py-3 text-xs font-semibold">{quiz.format || 'STANDARD'}{quiz.isSystemGenerated ? ' · Tự sinh' : ''}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
                         quiz.isActive ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-gray-200 text-gray-800 border border-gray-300'
@@ -269,6 +271,7 @@ export function QuizzesAdminPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        {quiz.deckId && <Button variant="outline" size="sm" onClick={() => navigate(`/decks/${quiz.deckId}`)} title="Xem như học viên">Xem như học viên</Button>}
                         <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/quizzes/${quiz.id}/edit`)} title="Chá»‰nh sá»­a">
                           {quiz.deactivatedReason === 'NO_QUESTIONS' ? <span className="px-2 text-xs font-bold">Thêm câu hỏi</span> : <Edit2 className="w-4 h-4" />}
                         </Button>

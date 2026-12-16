@@ -74,6 +74,20 @@ class TimedVocabularyIntegrationTest {
         assertTrue(matching.right().stream().allMatch(c -> allowed.contains(c.getText())));
     }
 
+    @Test void deckGeneratedQuizUsesAdminConfiguredRoundCountAndTimeLimit() {
+        var source = vocabulary.findActiveDeckCards(18L);
+        var template = new Quiz();
+        template.setQuizCode("CVM-" + UUID.randomUUID());
+        template.setTitle("Custom matching settings"); template.setQuizType(QuizType.MATCHING_PAIRS);
+        template.setQuizCategory(QuizCategory.NORMAL); template.setFormat(QuizFormat.VOCAB_MATCH);
+        template.setSystemGenerated(true); template.setIsActive(true); template.setPassScore(BigDecimal.valueOf(70));
+        template.setDeck(source.getFirst().getDeck()); template.setCreatedBy(learner);
+        template.setGeneratedRoundCount(2); template.setTimeLimitSeconds(45);
+        quizzes.saveAndFlush(template);
+        var view = engine.startForDeck("MATCHING_PAIRS", 18L);
+        assertEquals(2, view.total()); assertEquals(45, view.seconds());
+    }
+
     @Test void filteredHistoryAndReviewOnlyExposeSubmittedOwnedAttempts() {
         var view = engine.start("MULTIPLE_CHOICE_MEANING");
         assertThrows(com.lela.common.exception.NotFoundExeception.class,

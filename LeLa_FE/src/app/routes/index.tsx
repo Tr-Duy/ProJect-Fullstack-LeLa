@@ -90,6 +90,7 @@ export function AppRoutes() {
           <Route path="/quiz-attempts/:publicId" element={<QuizAttemptPage />} />
           <Route path="/quiz-attempts/:publicId/result" element={<QuizAttemptResultPage />} />
           <Route path="/my-quiz-attempts" element={<MyQuizAttemptsPage />} />
+          <Route path="/quiz-history" element={<MyQuizAttemptsPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route path="/achievements" element={<LearnerAchievementsPage />} />
           <Route path="/ai-chat" element={<AiChatPage />} handle={{ fitViewport: true }} />

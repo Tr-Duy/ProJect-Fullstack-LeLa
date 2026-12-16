@@ -28,6 +28,8 @@ public class QuizResponse {
     private Long examTypeId;
     private Long levelId;
     private Integer timeLimitSeconds;
+    private Integer generatedQuestionCount;
+    private Integer generatedRoundCount;
     private Integer maxAttempts;
     private Boolean shuffleQuestions;
     private Boolean shuffleOptions;

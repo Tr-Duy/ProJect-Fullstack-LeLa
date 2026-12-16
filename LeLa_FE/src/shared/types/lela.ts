@@ -228,6 +228,8 @@ export interface QuizResponse {
   examTypeId?: number;
   levelId?: number;
   timeLimitSeconds?: number;
+  generatedQuestionCount?: number;
+  generatedRoundCount?: number;
   maxAttempts?: number;
   shuffleQuestions?: boolean;
   shuffleOptions?: boolean;

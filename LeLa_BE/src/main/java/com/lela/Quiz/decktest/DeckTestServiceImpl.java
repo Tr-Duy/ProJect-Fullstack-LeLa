@@ -117,6 +117,22 @@ public class DeckTestServiceImpl implements DeckTestService {
 
     @Override
     @Transactional(readOnly = true)
+    public DeckTestStatusResponse getDeckTestStatusForRoadmap(Long deckId) {
+        Users user = getCurrentUser();
+        Deck deck = deckRepository.findById(deckId)
+                .orElseThrow(() -> new NotFoundExeception("Không tìm thấy bộ thẻ: " + deckId));
+        DeckTestStatusResponse status = computeStatus(deck, user);
+        if (deck.getLevel() != null && user.getCurrentLevel() != null
+                && !deck.getLevel().getId().equals(user.getCurrentLevel().getId())) {
+            status.setEligible(false);
+            status.setLockReason("Bộ thẻ này thuộc trình độ " + deck.getLevel().getName()
+                    + "; trình độ hiện tại của bạn là " + user.getCurrentLevel().getName() + ".");
+        }
+        return status;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DeckTestStatusResponse> getMyDeckTestsOverview() {
         Users user = getCurrentUser();
         List<DeckEnrollment> userEnrollments = deckEnrollmentRepository.findByUserId(user.getId(), Pageable.unpaged()).getContent();

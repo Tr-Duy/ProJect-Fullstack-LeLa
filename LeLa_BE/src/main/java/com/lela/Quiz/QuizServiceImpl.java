@@ -224,24 +224,6 @@ public class QuizServiceImpl implements QuizService {
             return Page.empty(pageable);
         }
 
-        long completedDecks = deckEnrollmentRepository.findByUserId(user.getId(), Pageable.unpaged()).getContent().stream()
-                .filter(e -> e.getStatus() == com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED
-                        || e.getCompletedAt() != null
-                        || (e.getDeck() != null && e.getDeck().getTotalCards() > 0
-                            && e.getMasteredCards() >= e.getDeck().getTotalCards()))
-                .count();
-        boolean prerequisitesMet = completedDecks >= roadmapProperties.getRequiredCompletedDecks()
-                && (user.getXpTotal() == null ? 0 : user.getXpTotal()) >= roadmapProperties.getRequiredXp();
-        if (!prerequisitesMet) {
-            String reason = "Cần hoàn thành " + roadmapProperties.getRequiredCompletedDecks() + " bộ thẻ (đã " + completedDecks
-                    + ") và đạt " + roadmapProperties.getRequiredXp() + " XP (hiện " + (user.getXpTotal() == null ? 0 : user.getXpTotal()) + ").";
-            return new org.springframework.data.domain.PageImpl<>(quizzes.stream().map(q -> {
-                QuizResponse response = mapToSummaryResponse(q);
-                response.setIsLocked(true); response.setAttemptStatus("LOCKED"); response.setLockReason(reason);
-                return response;
-            }).toList(), pageable, quizzes.size());
-        }
-
         boolean anyPassed = false;
         int firstUnattemptedIdx = -1;
         java.time.LocalDateTime lastFailedSubmitTime = null;
@@ -394,6 +376,10 @@ public class QuizServiceImpl implements QuizService {
     @Override
     public QuizResponse create(QuizRequest req) {
         Quiz quiz = mapper.map(req, Quiz.class);
+        quiz.setGeneratedQuestionCount(req.getGeneratedQuestionCount());
+        quiz.setGeneratedRoundCount(req.getGeneratedRoundCount());
+        if (quiz.getFormat() == QuizFormat.VOCAB_CHOICE || quiz.getFormat() == QuizFormat.VOCAB_MATCH)
+            quiz.setSystemGenerated(true);
         validateAndSetQuizCategory(quiz, req);
         validateQuizPayload(quiz, req);
 
@@ -430,6 +416,10 @@ public class QuizServiceImpl implements QuizService {
         existing.setQuizCategory(req.getQuizCategory() != null ? req.getQuizCategory() : QuizCategory.NORMAL);
         existing.setDifficulty(req.getDifficulty());
         existing.setTimeLimitSeconds(req.getTimeLimitSeconds());
+        existing.setGeneratedQuestionCount(req.getGeneratedQuestionCount());
+        existing.setGeneratedRoundCount(req.getGeneratedRoundCount());
+        if (existing.getFormat() == QuizFormat.VOCAB_CHOICE || existing.getFormat() == QuizFormat.VOCAB_MATCH)
+            existing.setSystemGenerated(true);
         existing.setPassScore(req.getPassScore());
         existing.setMaxAttempts(req.getMaxAttempts());
         existing.setShuffleQuestions(req.getShuffleQuestions());
@@ -493,7 +483,8 @@ public class QuizServiceImpl implements QuizService {
 
     private void validateQuizPayload(Quiz quiz, QuizRequest req) {
         QuizCategory category = quiz.getQuizCategory();
-        if (category == QuizCategory.NORMAL || category == QuizCategory.DECK_TEST) {
+        if (category == QuizCategory.DECK_TEST || quiz.getFormat() == QuizFormat.VOCAB_CHOICE
+                || quiz.getFormat() == QuizFormat.VOCAB_MATCH) {
             if (quiz.getDeck() == null) throw new IllegalArgumentException("Quiz dạng bộ thẻ bắt buộc có deck_id.");
         } else if (category == QuizCategory.PLACEMENT || category == QuizCategory.LEVEL_UP
                 || category == QuizCategory.FINAL || category == QuizCategory.FINAL_LEVEL) {
@@ -689,6 +680,13 @@ public class QuizServiceImpl implements QuizService {
                 .stream().filter(this::hasActiveQuestions).map(this::mapToResponse).toList();
         List<QuizResponse> levelUp = next == null ? List.of() : searchQuizzes(QuizCategory.LEVEL_UP, null, next.getId())
                 .stream().filter(r -> r.getTotalQuestions() != null && r.getTotalQuestions() > 0).toList();
+        String levelUpLockReason = user == null ? null : levelUpPrerequisiteLockReason(user);
+        if (levelUpLockReason != null) {
+            levelUp = levelUp.stream().map(response -> {
+                response.setIsLocked(true); response.setAttemptStatus("LOCKED"); response.setLockReason(levelUpLockReason);
+                return response;
+            }).toList();
+        }
         List<QuizResponse> finals = current == null ? List.of() : quizRepository
                 .findByQuizCategoryAndLevelIdAndIsActiveTrue(QuizCategory.FINAL_LEVEL, current.getId()).stream()
                 .filter(q -> q.getDeletedAt() == null && hasActiveQuestions(q)).map(this::mapToResponse).toList();
@@ -696,7 +694,7 @@ public class QuizServiceImpl implements QuizService {
                 .stream().filter(q -> q.getDeck() != null && q.getDeck().getDeletedAt() == null)
                 .map(q -> {
                     QuizResponse response = mapToResponse(q);
-                    var status = deckTestService.getDeckTestStatus(q.getDeck().getId());
+                    var status = deckTestService.getDeckTestStatusForRoadmap(q.getDeck().getId());
                     response.setTotalQuestions(status.getTotalValidCards());
                     response.setIsLocked(!status.isEligible());
                     response.setAttemptStatus(status.isEligible() ? "AVAILABLE" : "LOCKED");
@@ -704,11 +702,30 @@ public class QuizServiceImpl implements QuizService {
                     return response;
                 }).toList();
         return new com.lela.Quiz.dto.QuizRoadmapResponse(current == null ? null : current.getName(),
-                next == null ? null : next.getName(), placement, levelUp, finals, deckTests);
+                next == null ? null : next.getName(), placement, levelUp, finals, deckTests,
+                user == null ? 0 : countCompletedDecks(user), roadmapProperties.getRequiredCompletedDecks(),
+                user == null || user.getXpTotal() == null ? 0 : user.getXpTotal(), roadmapProperties.getRequiredXp());
     }
 
     private boolean hasActiveQuestions(Quiz quiz) {
         return quiz.getQuestions() != null && quiz.getQuestions().stream().anyMatch(q -> Boolean.TRUE.equals(q.getIsActive()));
+    }
+
+    private String levelUpPrerequisiteLockReason(Users user) {
+        long completedDecks = countCompletedDecks(user);
+        long xp = user.getXpTotal() == null ? 0 : user.getXpTotal();
+        if (completedDecks >= roadmapProperties.getRequiredCompletedDecks() && xp >= roadmapProperties.getRequiredXp()) return null;
+        return "Cần hoàn thành " + roadmapProperties.getRequiredCompletedDecks() + " bộ thẻ (đã " + completedDecks
+                + ") và đạt " + roadmapProperties.getRequiredXp() + " XP (hiện " + xp + ").";
+    }
+
+    private long countCompletedDecks(Users user) {
+        return deckEnrollmentRepository.findByUserId(user.getId(), Pageable.unpaged()).getContent().stream()
+                .filter(e -> e.getStatus() == com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED
+                        || e.getCompletedAt() != null
+                        || (e.getDeck() != null && e.getDeck().getTotalCards() > 0
+                            && e.getMasteredCards() >= e.getDeck().getTotalCards()))
+                .count();
     }
 
     private int getLevelRank(ProficiencyLevel level, List<ProficiencyLevel> allLevels) {

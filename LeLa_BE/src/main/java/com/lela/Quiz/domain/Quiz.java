@@ -73,6 +73,12 @@ public class Quiz extends AuditableEntity {
     @Column(name = "time_limit_seconds")
     private Integer timeLimitSeconds; // Thời gian làm bài tối đa tính bằng giây.
 
+    @Column(name = "generated_question_count")
+    private Integer generatedQuestionCount;
+
+    @Column(name = "generated_round_count")
+    private Integer generatedRoundCount;
+
     @Column(name = "pass_score", nullable = false, precision = 5, scale = 2)
     private BigDecimal passScore = new BigDecimal("60.00"); // Điểm phần trăm tối thiểu để đạt.
 

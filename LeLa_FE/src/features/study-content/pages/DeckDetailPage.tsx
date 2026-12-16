@@ -18,6 +18,7 @@ import { deckTestsApi } from '../api/deck-tests.api';
 import { quizzesApi } from '../../quiz/api/quizzes.api';
 import { quizAttemptsApi } from '../../quiz/api/quiz-attempts.api';
 import { TimedVocabularyQuiz } from '../../quiz/components/TimedVocabularyQuiz';
+import { QuizHistoryPanel } from '../../quiz/components/QuizHistoryPanel';
 import { timedVocabularyApi } from '../../quiz/api/timed-vocabulary.api';
 import type { TimedQuizView } from '../../quiz/components/useTimedVocabularyQuiz';
 import { useAuth } from '../../../shared/providers/AuthProvider';
@@ -68,6 +69,17 @@ export function DeckDetailPage() {
     enabled: !!deckId && !!user && !isErrorDeck,
   });
 
+  const { data: vocabChoiceAvailability } = useQuery({
+    queryKey: ['deck-vocab-availability', deckId, 'VOCAB_CHOICE'],
+    queryFn: () => timedVocabularyApi.availability(Number(deckId), 'VOCAB_CHOICE'),
+    enabled: !!deckId && !!user && !isErrorDeck,
+  });
+  const { data: vocabMatchAvailability } = useQuery({
+    queryKey: ['deck-vocab-availability', deckId, 'VOCAB_MATCH'],
+    queryFn: () => timedVocabularyApi.availability(Number(deckId), 'VOCAB_MATCH'),
+    enabled: !!deckId && !!user && !isErrorDeck,
+  });
+
   const queryClient = useQueryClient();
   const [timedView, setTimedView] = useState<TimedQuizView | null>(null);
   const [startingTest, setStartingTest] = useState(false);
@@ -106,7 +118,9 @@ export function DeckDetailPage() {
   };
 
   const enrollment = enrollmentsPage?.data?.content?.find(e => e.deckId === Number(deckId));
-  const quizzes = quizzesResp?.data || [];
+  const quizzes = (quizzesResp?.data || []).filter((quiz: any) =>
+    (quiz.format || 'STANDARD') === 'STANDARD' && quiz.quizCategory !== 'DECK_TEST'
+  );
   const myAttempts = attemptsResp?.data?.content || [];
 
   const cards = cardsPage?.content || [];
@@ -314,16 +328,18 @@ export function DeckDetailPage() {
       <div className="mb-12">
           <div className="mb-8 border-b-[3px] border-[var(--border)] pb-4 flex justify-between items-end">
             <h2 className="text-3xl font-black  text-[#2B1B0E]">Bài kiểm tra & Luyện tập</h2>
+            <QuizHistoryPanel deckId={Number(deckId)} />
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-white p-5">
               <h3 className="text-xl font-bold mb-3">Bài kiểm tra từ vựng của bộ thẻ này</h3>
-              <p className="text-sm text-gray-600 mb-4">Câu hỏi được tạo từ thẻ của bộ hiện tại; bộ cần ít nhất 4 thẻ hợp lệ.</p>
+              <p className="text-sm text-gray-600 mb-4">Câu hỏi được tạo từ thẻ hợp lệ trong bộ hiện tại. Có {vocabChoiceAvailability?.validCardCount ?? 0} thẻ hợp lệ.</p>
               <div className="flex flex-wrap gap-3">
-                <Button disabled={startingTest || cards.length < 4} loading={startingTest} onClick={() => void handleStartDeckVocabulary('VOCAB_CHOICE')}>Trắc nghiệm từ vựng</Button>
-                <Button disabled={startingTest || cards.length < 4} loading={startingTest} onClick={() => void handleStartDeckVocabulary('VOCAB_MATCH')}>Ghép cặp từ - định nghĩa</Button>
+                <Button disabled={startingTest || !vocabChoiceAvailability?.available} loading={startingTest} onClick={() => void handleStartDeckVocabulary('VOCAB_CHOICE')}>Trắc nghiệm từ vựng ({vocabChoiceAvailability?.availableItems ?? 0})</Button>
+                <Button disabled={startingTest || !vocabMatchAvailability?.available} loading={startingTest} onClick={() => void handleStartDeckVocabulary('VOCAB_MATCH')}>Ghép cặp từ - định nghĩa ({vocabMatchAvailability?.availableItems ?? 0} vòng)</Button>
               </div>
+              {vocabChoiceAvailability?.lockReason && <p className="mt-2 text-sm text-gray-600">{vocabChoiceAvailability.lockReason}</p>}
               {vocabError && <p role="alert" className="text-red-700 mt-3">{vocabError}</p>}
             </div>
             {quizzes.map(quiz => {

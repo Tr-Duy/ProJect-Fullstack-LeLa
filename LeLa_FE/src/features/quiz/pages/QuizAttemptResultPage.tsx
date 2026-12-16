@@ -13,6 +13,7 @@ import { ExamReviewCard } from '../components/ExamReviewCard';
 
 interface QuizAttemptResultLocationState {
   quizId?: number | string | null;
+  review?: boolean;
   attemptDetail?: any;
   placementResult?: any;
 }

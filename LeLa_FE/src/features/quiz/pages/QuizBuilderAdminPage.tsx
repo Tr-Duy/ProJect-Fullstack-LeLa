@@ -43,6 +43,8 @@ type QuizFormValues = {
   description: string;
   quizType: 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'FILL_BLANK' | 'MIXED' | 'MULTIPLE_CHOICE_MEANING' | 'MATCHING_PAIRS';
   timeLimitSeconds: number | null;
+  generatedQuestionCount?: number;
+  generatedRoundCount?: number;
   passScore: number;
   maxAttempts: number;
   shuffleQuestions: boolean;
@@ -347,6 +349,8 @@ export function QuizBuilderAdminPage() {
       shuffleQuestions: true,
       isActive: true,
       passScore: 80,
+      generatedQuestionCount: 10,
+      generatedRoundCount: 5,
       questions: [],
     },
   });
@@ -402,6 +406,8 @@ export function QuizBuilderAdminPage() {
       description: q.description || '',
       quizType: q.quizType,
       timeLimitSeconds: q.timeLimitSeconds || null,
+      generatedQuestionCount: q.generatedQuestionCount || 10,
+      generatedRoundCount: q.generatedRoundCount || 5,
       passScore: q.passScore || 80,
       maxAttempts: q.maxAttempts,
       shuffleQuestions: q.shuffleQuestions,
@@ -622,8 +628,8 @@ export function QuizBuilderAdminPage() {
             <select {...register('format')} onChange={event => {
               const format = event.target.value as QuizFormValues['format'];
               setValue('format', format);
-              if (format === 'VOCAB_CHOICE') { setValue('quizType', 'MULTIPLE_CHOICE_MEANING'); setValue('timeLimitSeconds', 20); }
-              else if (format === 'VOCAB_MATCH') { setValue('quizType', 'MATCHING_PAIRS'); setValue('timeLimitSeconds', 60); }
+              if (format === 'VOCAB_CHOICE') { setValue('quizType', 'MULTIPLE_CHOICE_MEANING'); setValue('timeLimitSeconds', 20); setValue('generatedQuestionCount', 10); }
+              else if (format === 'VOCAB_MATCH') { setValue('quizType', 'MATCHING_PAIRS'); setValue('timeLimitSeconds', 60); setValue('generatedRoundCount', 5); }
               else if (watchQuizType === 'MULTIPLE_CHOICE_MEANING' || watchQuizType === 'MATCHING_PAIRS') setValue('quizType', 'MULTIPLE_CHOICE');
             }} className="flex h-10 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 text-sm">
               <option value="STANDARD">Bài thi có câu hỏi quản trị viên</option>
@@ -632,6 +638,8 @@ export function QuizBuilderAdminPage() {
             </select>
             {isGeneratedVocabulary && <p className="text-sm text-geist-gray-600">Câu hỏi được sinh từ thẻ hợp lệ của bộ đã chọn; không cần nhập câu hỏi bên dưới.</p>}
           </div>}
+          {watchFormat === 'VOCAB_CHOICE' && <div className="mb-6 space-y-2"><label className="text-sm font-medium">Số câu trắc nghiệm</label><Input type="number" min={1} max={100} {...register('generatedQuestionCount', { required: true, valueAsNumber: true, min: 1, max: 100 })} /></div>}
+          {watchFormat === 'VOCAB_MATCH' && <div className="mb-6 space-y-2"><label className="text-sm font-medium">Số vòng ghép cặp</label><Input type="number" min={1} max={25} {...register('generatedRoundCount', { required: true, valueAsNumber: true, min: 1, max: 25 })} /></div>}
 
           <div className="space-y-2 mb-6">
             <label className="text-sm font-medium text-geist-gray-1000">Mô tả</label>
