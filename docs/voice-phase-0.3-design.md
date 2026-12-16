@@ -1,6 +1,18 @@
 # Phase 0.3 — Đề xuất thiết kế, chưa triển khai
 
-Ngày 13/11/2026. Cơ sở là audit Phase 0.1 và [báo cáo thử nghiệm](voice-phase-0.2-experiments.md). Chưa thể khẳng định audio Gemini tốt hơn Web Speech trên giọng Việt vì thiếu 5 bản thu; Flash TTS đã dùng được nhưng riêng HTTP thêm 2,9–4,1 giây. Thiết kế dưới đây giữ push-to-talk làm hướng chính có điều kiện, với text/browser speech làm phương án khi audio hoặc quota không đáp ứng.
+Ngày 13/11/2026. Cơ sở là audit Phase 0.1 và [báo cáo thử nghiệm](voice-phase-0.2-experiments.md). Đã chạy 15 request trên 5 MP3: 7 thành công, 7×429 (RPD=20), 1×503; WER chờ reference người dùng sửa tay, Web Speech chưa xác minh. Audio HTTP thành công median 6,163s/max 28,199s; Flash TTS riêng thêm 2,9–4,1 giây. Hướng push-to-talk chỉ nên pilot có điều kiện sau xác minh, có text/browser speech dự phòng.
+
+## Phạm vi Phase 1 đã thu gọn theo yêu cầu mới
+
+Phase 1 chỉ gồm **push-to-talk + audio-turns endpoint + `conversation_audio_attempts` + feedback một dòng + 3 gợi ý + sửa đường ghi activity khi hết cap**. Chưa viết code Phase 1. Những phần thiết kế rộng hơn bên dưới là lộ trình, không phải toàn bộ phạm vi triển khai Phase 1.
+
+- FE thu audio bằng MediaRecorder, bấm gửi/hủy, hiển thị transcript, phản hồi một dòng và đúng 3 gợi ý dễ/vừa/thử thách; dùng browser TTS hiện có. Không thêm server TTS hay chế độ tự động gửi.
+- BE audio-turns xác thực owner, kiểm tra audio, gọi model qua header key, validate kết quả và chống gửi lặp. Các giới hạn audio/deadline FE đọc từ nguồn cấu hình BE hiện có; không mở dự án sinh toàn bộ SDK/config API mới trong Phase 1.
+- DB mới chỉ `conversation_audio_attempts`: idempotency key/hash, status, hai turn ID, metadata, version prompt/model, usage, timing và response snapshot cho retry. Tận dụng bảng turn hiện có; feedback và 3 gợi ý lưu trong snapshot của attempt, chưa thêm các bảng/cột đánh giá mới vào sessions/turns.
+- Ghi activity và tăng voiceSessionCount đúng một lần cho phiên đủ điều kiện dù cap khiến XP=0. Giữ luật XP/cap hiện tại, kiểm thử finish lặp và hết cap; chưa thêm XP ledger hoặc đổi sang XP cố định.
+- **Phase 2:** goals/hai trục chấm, corrections/thẻ chi tiết, xác nhận transcript/re-evaluation, summary → flashcard, XP cố định/ledger và các migration/API tương ứng. Bỏ bonus vocabulary tính cả lượt AI khi thay rubric Phase 2; chưa sửa scoring trong Phase 0 hay Phase 1 thu gọn.
+
+Migration Phase 1 chỉ tạo attempts (số version kiểm tra lại khi triển khai); không backfill điểm hay thay lịch sử XP. Rollback bằng flag audio về luồng text/browser speech hiện có, giữ bảng attempts. Các bước migrate nhiều bảng/version scoring bên dưới thuộc Phase 2.
 
 ## Trải nghiệm mỗi phiên
 
@@ -26,7 +38,7 @@ Ngày 13/11/2026. Cơ sở là audit Phase 0.1 và [báo cáo thử nghiệm](vo
 
 Nhận audio multipart → xác thực owner và idempotency → ghi trạng thái xử lý → gọi Gemini ngoài transaction DB dài → validate JSON schema → lưu USER/ASSISTANT và evaluation nhất quán → trả kết quả → TTS tùy chọn. Không giữ DB lock/connection trong suốt chờ audio AI. FE disable double submit, BE là nơi bảo đảm idempotency thật.
 
-Timeout **5 giây** hiện tại không đủ làm mặc định cho audio. Chưa có latency audio để chốt giá trị; cấu hình thử nghiệm có thể dùng 30 giây/model, 45 giây tổng audio turn, TTS ngân sách riêng 10 giây, client/gateway lớn hơn tổng deadline cộng upload. Đây là **giá trị khởi đầu để đo**, không phải SLA. Chọn lại theo median/max của 15 request và thêm tập lớn đo p95 trước release. Hủy future/request khi quá hạn; trả lỗi rõ để retry cùng ID, không sinh nhiều lượt âm thầm. 429 ngày không retry; 429 phút/5xx chỉ retry có Retry-After và deadline. Không để fallback chỉ còn 2–3 giây do primary tiêu hết ngân sách.
+Timeout **5 giây** hiện tại không đủ làm mặc định cho audio: chỉ 2/7 response thành công trong benchmark hoàn tất dưới 5s. Theo max quan sát 28,199s, đề xuất pilot **35s/inference, 40s tổng BE, 50s client**, gateway/upload phải có budget tương ứng; browser TTS giữ nguyên, server TTS nằm ngoài Phase 1. Đây là khởi điểm để đo, không SLA/p95. Hủy future/request khi quá hạn; retry dùng cùng ID, không sinh nhiều lượt âm thầm. 429 ngày không retry; lỗi tạm thời chỉ retry nếu còn đủ deadline. Không để fallback chỉ còn 2–3 giây do primary tiêu hết ngân sách; cần tập lớn hơn trước release.
 
 Đích trải nghiệm đề xuất: thời gian từ bấm gửi tới hiện feedback median <=5s, p95 <=10s; playback onset phải đo riêng. Nếu audio+server TTS tuần tự vượt mục tiêu, hiện text/feedback ngay và browser TTS mặc định; server TTS có nút nghe hoặc cache theo reply/voice/model. Chưa đủ số liệu để tuyên bố chi phí quá đắt; ngân sách phải do số liệu audio/context/billing thật quyết định. Cấu hình audio=false/text fallback khi quota không đáp ứng; text mode không được giả vờ đã chấm phát âm.
 
@@ -77,9 +89,9 @@ Schema AI có raw transcript và grammarErrors riêng, phát âm kèm evidence/u
 
 | Giai đoạn | Công việc và tiêu chí | Công sức |
 |---|---|---:|
-| Hoàn tất 0.2 | 15 audio requests, Web Speech cùng file, nghe TTS, trace lượt thật, quota/billing; report so sánh | 1–2 ngày sau khi có dữ liệu |
-| Phase 1 | contract/config chung, migration mở rộng, push-to-talk audio end-to-end, deadline/idempotency, fallback text/browser TTS, activity khi XP=0 | 6–9 ngày |
-| Phase 2 | feedback một dòng/details, 3 gợi ý, goals + quality có calibration, summary → flashcard, XP fixed/cap atomic, mobile compatibility/QA | 6–10 ngày |
+| Hoàn tất 0.2 | Đã chạy 15 request và tạo 5 draft; chờ người dùng sửa reference để WER, kiểm chứng pronunciation; Web Speech chưa xác minh theo yêu cầu, trace/billing/nghe TTS ghi rõ phần còn thiếu | 0,5–1 ngày sau khi có reference/người nghe |
+| Phase 1 | Chỉ push-to-talk, audio-turns, conversation_audio_attempts, feedback một dòng, 3 gợi ý, activity khi hết cap; validation/deadline/idempotency và test nằm trong các hạng mục đó | 4–6 ngày |
+| Phase 2 | goals + hai trục chấm có calibration, corrections/details, xác nhận transcript, summary → flashcard, XP cố định/ledger/cap atomic, các migration/API tương ứng, mobile compatibility/QA | 8–12 ngày |
 | Phase 3 | spike Live API có số đo trước; codec/VAD/barge-in/reconnect/token expiry, cost guard và pilot riêng | 3–5 ngày spike; thêm 7–12 nếu triển khai |
 
 Rủi ro chính: Gemini có thể sửa luôn transcript và bịa nhận xét phát âm (raw/evidence + người thật kiểm tra); browser codec/iOS autoplay (capability detect + retry bằng nút + text); quota key hiện tại (Flash TTS chưa biết headroom, Pro đã bị chặn); audio upload và model chậm (deadline tách + hiện text sớm); key/log và riêng tư (header, redaction, không log multipart/transcript mặc định); duplicate turns/XP khi retry/finish đồng thời (unique key + transaction/lock); flashcard trùng/rò câu riêng tư (ownership, PRIVATE deck, review); model alias tự đổi giá/chất lượng (pin model hỗ trợ sau benchmark, lưu modelVersion thực trả, không âm thầm tin alias).

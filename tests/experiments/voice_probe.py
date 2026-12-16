@@ -7,6 +7,7 @@ Private output may contain transcripts; never commit private-results.
 import argparse
 import base64
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -59,7 +60,7 @@ def run(mode, model=None):
         manifest = ROOT / "tests/audio/manifest.json"
         if not manifest.exists():
             raise SystemExit("STOP: missing 5 learner recordings and tests/audio/manifest.json")
-        samples = json.loads(manifest.read_text(encoding="utf-8"))
+        samples = json.loads(manifest.read_text(encoding="utf-8-sig"))
         if len(samples) != 5:
             raise SystemExit("STOP: exactly 5 samples required")
         for sample in samples:
@@ -72,6 +73,14 @@ def run(mode, model=None):
         raise SystemExit("STOP: no configured API key")
     OUT.mkdir(exist_ok=True)
     rows = []
+    started_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+    def checkpoint():
+        # Preserve completed calls if a later call/process fails. Private output only.
+        (OUT / f"{mode}.json").write_text(json.dumps({
+            "started_at_utc": started_at,
+            "measured_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     if mode == "tts":
         meta, listing = call(BASE, key)
         rows.append({"probe": "model_list", **meta})
@@ -110,6 +119,7 @@ def run(mode, model=None):
         rows.append({"probe": "google_cloud_tts", **meta})
     else:
         selected = model or config.get("GEMINI_PRIMARY_MODEL", "gemini-3.5-flash")
+        base = config.get("GEMINI_BASE_URL", BASE).rstrip("/")
         for sample in samples:
             path = ROOT / "tests/audio" / sample["file"]
             mime = {".wav": "audio/wav", ".webm": "audio/webm", ".mp3": "audio/mp3",
@@ -122,12 +132,21 @@ def run(mode, model=None):
                 "mimeType": mime, "data": base64.b64encode(path.read_bytes()).decode()}}]}],
                 "generationConfig": {"responseMimeType": "application/json"}}
             for repeat in range(1, 4):
-                meta, data = call(f"{BASE}/{selected}:generateContent", key, payload)
+                meta, data = call(f"{base}/{selected}:generateContent", key, payload)
                 rows.append({"sample": sample["file"], "repeat": repeat, "model": selected, **meta,
+                             "model_version": data.get("modelVersion"),
+                             "finish_reasons": [c.get("finishReason") for c in data.get("candidates", [])],
+                             "prompt": prompt,
+                             "audio_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                             "audio_bytes": path.stat().st_size,
                              "reference": sample.get("reference"),
                              "web_speech": sample.get("webSpeechTranscript", "chưa xác minh"),
                              "candidates": data.get("candidates")})
-    result = {"measured_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "rows": rows}
+                checkpoint()
+                print(json.dumps({k: rows[-1][k] for k in (
+                    "sample", "repeat", "model", "model_version", "status", "latency_ms", "request_body_bytes")}), flush=True)
+    result = {"started_at_utc": started_at,
+              "measured_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(), "rows": rows}
     destination = OUT / f"{mode}.json"
     destination.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     # Only safe metadata on stdout; full errors/transcripts stay in ignored output.

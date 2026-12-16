@@ -26,6 +26,18 @@ public interface ConversationScenarioRepository extends JpaRepository<Conversati
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"topic"})
     @Query("""
         SELECT s FROM ConversationScenario s
+        WHERE s.isActive = true
+          AND (s.levelMin IS NULL OR s.levelMin <= :level)
+          AND (s.levelMax IS NULL OR s.levelMax >= :level)
+          AND s.topic.id IN :topicIds
+        ORDER BY s.createdAt DESC, s.id DESC
+    """)
+    List<ConversationScenario> findActiveForLevelAndTopics(@Param("level") Integer level,
+                                                            @Param("topicIds") List<Long> topicIds);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"topic"})
+    @Query("""
+        SELECT s FROM ConversationScenario s
         WHERE (:topicId IS NULL OR (s.topic IS NOT NULL AND s.topic.id = :topicId))
           AND (:isActive IS NULL OR s.isActive = :isActive)
           AND (:search IS NULL OR :search = '' OR 

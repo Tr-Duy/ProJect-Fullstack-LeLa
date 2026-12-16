@@ -44,7 +44,6 @@ export function LearnerLayout() {
   // Route check: fitViewport (calc(100dvh - 64px), no bottom padding, overflow hidden)
   const isFitViewport =
     location.pathname === '/ai-chat' ||
-    location.pathname === '/voice-conversation' ||
     location.pathname.startsWith('/study/');
 
   // Sidebar collapsed state with localStorage persistence ('lela.sidebar')
@@ -294,7 +293,7 @@ export function LearnerLayout() {
   const initialLetter = displayName ? displayName[0].toUpperCase() : 'L';
 
   // Check user tier
-  const isPro = user?.roles?.includes('PRO') || (voiceStatus as any)?.subscriptionTier === 'PRO';
+  const isPro = ['PRO', 'VIP'].includes(voiceStatus?.subscriptionPlanCode ?? '');
 
   // Reusable Sidebar Content for both Desktop and Mobile Drawer
   const renderSidebarContent = (isMobile = false) => {
@@ -411,33 +410,40 @@ export function LearnerLayout() {
             <div className="rounded-[14px] bg-[var(--surface-2)] border border-[var(--border)] p-3 space-y-2.5 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-[var(--text)]">
-                  {isPro ? 'Gói Pro' : 'Gói Miễn phí'}
+                  {voiceStatus?.subscriptionPlanName || 'Gói hội thoại AI'}
                 </span>
                 <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-[var(--brand-700)] border border-[var(--border)] shadow-xs">
-                  {isPro ? 'PRO' : 'FREE'}
+                  {voiceStatus?.subscriptionPlanCode || '—'}
                 </span>
               </div>
 
-              {/* Dynamic free limit or Pro minutes */}
-              {!isPro && (
+              {typeof voiceStatus?.monthlyMinutesRemaining === 'number'
+                && typeof voiceStatus?.monthlyMinutesLimit === 'number' ? (
+                <div className="space-y-1">
+                  <div className="w-full h-1.5 rounded-full bg-[var(--brand-100)] overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--brand)] rounded-full"
+                      style={{ width: `${Math.min(100, Math.max(0, (voiceStatus.monthlyMinutesRemaining / Math.max(1, voiceStatus.monthlyMinutesLimit)) * 100))}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-[var(--text-2)] font-medium">
+                    Còn {voiceStatus.monthlyMinutesRemaining}/{voiceStatus.monthlyMinutesLimit} phút tháng này
+                  </p>
+                </div>
+              ) : (
                 <p className="text-[11px] text-[var(--text-2)] font-medium leading-tight">
                   Hội thoại AI:{' '}
                   <strong className="text-[var(--brand-700)] font-bold">
-                    Không giới hạn
+                    {voiceStatus?.remainingQuota === -1
+                      ? 'Chưa cấu hình hạn mức'
+                      : Number.isFinite(voiceStatus?.remainingQuota)
+                        ? `${voiceStatus?.remainingQuota} lượt còn lại`
+                        : 'Chưa có dữ liệu'}
                   </strong>
                 </p>
               )}
 
-              {isPro && (
-                <div className="space-y-1">
-                  <div className="w-full h-1.5 rounded-full bg-[var(--brand-100)] overflow-hidden">
-                    <div className="h-full bg-[var(--brand)] rounded-full w-3/4" />
-                  </div>
-                  <p className="text-[11px] text-[var(--text-2)] font-medium">Còn 45/60 phút hôm nay</p>
-                </div>
-              )}
-
-              {!isPro && (
+              {voiceStatus?.subscriptionPlanCode && !isPro && (
                 <button
                   onClick={() => {
                     if (isMobile) setMobileDrawerOpen(false);
@@ -513,10 +519,10 @@ export function LearnerLayout() {
         closable={false}
         open={mobileDrawerOpen}
         onClose={() => setMobileDrawerOpen(false)}
-        width={288}
+        size={288}
         styles={{
           body: { padding: 0, background: 'var(--chrome)', overflow: 'hidden' },
-          content: { background: 'var(--chrome)' },
+          section: { background: 'var(--chrome)' },
         }}
         className="lg:hidden"
       >

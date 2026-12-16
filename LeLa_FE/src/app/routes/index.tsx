@@ -85,7 +85,7 @@ export function AppRoutes() {
           <Route path="/my-decks" element={<MyDecksPage />} />
           <Route path="/study/:deckId" element={<StudyPage />} handle={{ fitViewport: true }} />
           <Route path="/typing-game" element={<TypingGamePage />} />
-          <Route path="/voice-conversation" element={<VoiceConversationPage />} handle={{ fitViewport: true }} />
+          <Route path="/voice-conversation" element={<VoiceConversationPage />} />
           <Route path="/quiz/:quizId/start" element={<QuizAttemptPage />} />
           <Route path="/quiz-attempts/:publicId" element={<QuizAttemptPage />} />
           <Route path="/quiz-attempts/:publicId/result" element={<QuizAttemptResultPage />} />

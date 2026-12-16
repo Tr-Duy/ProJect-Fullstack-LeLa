@@ -1,6 +1,7 @@
 package com.lela.deckenrollment;
 
 import com.lela.deckenrollment.domain.DeckEnrollment;
+import com.lela.deckenrollment.domain.DeckEnrollmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.List;
 
 @Repository
 public interface DeckEnrollmentRepository extends JpaRepository<DeckEnrollment, Long> {
@@ -26,4 +28,9 @@ public interface DeckEnrollmentRepository extends JpaRepository<DeckEnrollment, 
     Page<DeckEnrollment> findByUserIdAndNextReviewAtLessThanEqual(@Param("userId") Long userId, @Param("nextReviewAt") LocalDateTime nextReviewAt, Pageable pageable);
 
     long countByUserId(Long userId);
+
+    @Query("SELECT DISTINCT de.deck.topic.id FROM DeckEnrollment de WHERE de.user.id = :userId " +
+            "AND de.status IN :statuses AND de.deck.topic IS NOT NULL")
+    List<Long> findTopicIdsForUser(@Param("userId") Long userId,
+                                   @Param("statuses") List<DeckEnrollmentStatus> statuses);
 }

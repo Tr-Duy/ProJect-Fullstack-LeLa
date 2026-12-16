@@ -8,9 +8,34 @@ from unittest.mock import patch
 import urllib.error
 
 import voice_probe
+import draft_audio_references
+import score_audio_wer
 
 
 class ProbeSafetyTest(unittest.TestCase):
+    def test_wer_requires_every_reference_verified_and_rejects_placeholders(self):
+        samples = [{"file": f"sample-{i}.mp3", "reference": "I go yesterday",
+                    "referenceVerified": True} for i in range(5)]
+        score_audio_wer.require_verified(samples)
+        samples[4]["referenceVerified"] = False
+        with self.assertRaisesRegex(SystemExit, "all 5"):
+            score_audio_wer.require_verified(samples)
+        samples[4]["referenceVerified"] = True
+        samples[4]["reference"] = "câu bạn nói trong file 5"
+        with self.assertRaisesRegex(SystemExit, "all 5"):
+            score_audio_wer.require_verified(samples)
+
+    def test_draft_does_not_replace_reference_or_mark_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text(json.dumps([{"file": "sample-01.mp3", "reference": "original value",
+                                              "referenceVerified": True}]), encoding="utf-8")
+            draft_audio_references.store_draft(manifest, "sample-01.mp3", "I go yesterday")
+            sample = json.loads(manifest.read_text(encoding="utf-8"))[0]
+            self.assertEqual("original value", sample["reference"])
+            self.assertEqual("I go yesterday", sample["referenceDraft"])
+            self.assertIs(sample["referenceVerified"], False)
+
     def test_missing_audio_stops_before_credentials_or_network(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(voice_probe, "ROOT", Path(directory)), \

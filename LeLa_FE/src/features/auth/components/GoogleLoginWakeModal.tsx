@@ -63,7 +63,7 @@ export const GoogleLoginWakeModal: React.FC<GoogleLoginWakeModalProps> = ({
       footer={null}
       centered
       closable={true}
-      maskClosable={isFailed}
+      mask={{ closable: isFailed }}
       width={440}
       className="brutal-modal"
     >

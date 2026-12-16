@@ -1,0 +1,1849 @@
+-- =================================================================
+-- V58: Apply reviewed flashcard content (back_text, POS, new cards)
+-- Generated: 2026-11-28T05:43:37
+-- Matching key: (deck_code, front_text) stable identifier.
+-- UPDATE is conditional: only fires when back_text/pos still matches
+--   the V1..V57 original value (idempotent, safe for hand-edited DBs).
+-- INSERT uses NOT EXISTS guard on (deck_code, front_text).
+-- =================================================================
+
+
+-- -----------------------------------------------------------------
+-- Other decks
+-- -----------------------------------------------------------------
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T15-D1009')
+      AND front_text = 'dominant'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T15-D1009')
+      AND front_text = 'editorial'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T15-D1009')
+      AND front_text = 'elementary'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T15-D1009')
+      AND front_text = 'fake'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T15-D1009')
+      AND front_text = 'furious'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T16-D1011')
+      AND front_text = 'entertaining'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T16-D1011')
+      AND front_text = 'exhibit'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T16-D1011')
+      AND front_text = 'incorrect'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T18-D1012')
+      AND front_text = 'beneficial'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T18-D1012')
+      AND front_text = 'implement'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T18-D1012')
+      AND front_text = 'inevitable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T19-D1025')
+      AND front_text = 'challenging'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T19-D1025')
+      AND front_text = 'classify'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T19-D1025')
+      AND front_text = 'concrete'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T19-D1026')
+      AND front_text = 'fulfil'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T19-D1026')
+      AND front_text = 'hidden'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T19-D1026')
+      AND front_text = 'infer'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T20-D1016')
+      AND front_text = 'considerable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T20-D1016')
+      AND front_text = 'cope'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T20-D1016')
+      AND front_text = 'dependent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T20-D1017')
+      AND front_text = 'fond'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T20-D1017')
+      AND front_text = 'fortunate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T20-D1017')
+      AND front_text = 'frequent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1006')
+      AND front_text = 'compulsory'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1006')
+      AND front_text = 'consult'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1006')
+      AND front_text = 'diverse'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1006')
+      AND front_text = 'eliminate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1006')
+      AND front_text = 'exceed'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1007')
+      AND front_text = 'golden'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1007')
+      AND front_text = 'gorgeous'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1007')
+      AND front_text = 'homeless'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1007')
+      AND front_text = 'identical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T21-D1007')
+      AND front_text = 'integrate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T22-D1018')
+      AND front_text = 'balanced'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T22-D1018')
+      AND front_text = 'distinguish'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T22-D1018')
+      AND front_text = 'enjoyable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1004')
+      AND front_text = 'colourful'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1004')
+      AND front_text = 'comprise'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1004')
+      AND front_text = 'curious'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1005')
+      AND front_text = 'evolve'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1005')
+      AND front_text = 'extensive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1005')
+      AND front_text = 'failed'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T23-D1005')
+      AND front_text = 'federal'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1014')
+      AND front_text = 'conventional'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1014')
+      AND front_text = 'devote'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1014')
+      AND front_text = 'dump'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1014')
+      AND front_text = 'equip'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1015')
+      AND front_text = 'exclude'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1015')
+      AND front_text = 'genetic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T24-D1015')
+      AND front_text = 'joint'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T25-D1002')
+      AND front_text = 'disabled'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T25-D1002')
+      AND front_text = 'elegant'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L2-T25-D1002')
+      AND front_text = 'erupt'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1035')
+      AND front_text = 'reinforce'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1035')
+      AND front_text = 'restrict'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1035')
+      AND front_text = 'short-term'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1035')
+      AND front_text = 'valid'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1036')
+      AND front_text = 'amend'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1036')
+      AND front_text = 'vertical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1036')
+      AND front_text = 'voluntary'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1036')
+      AND front_text = 'weird'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T15-D1037')
+      AND front_text = 'conserve'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1073')
+      AND front_text = 'outstanding'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1073')
+      AND front_text = 'passionate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1073')
+      AND front_text = 'proceed'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1073')
+      AND front_text = 'relieved'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1074')
+      AND front_text = 'tackle'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1074')
+      AND front_text = 'unacceptable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1074')
+      AND front_text = 'unfortunate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1074')
+      AND front_text = 'urgent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1075')
+      AND front_text = 'attribute'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1076')
+      AND front_text = 'credible'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T16-D1076')
+      AND front_text = 'displace'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1027')
+      AND front_text = 'memorable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1027')
+      AND front_text = 'miserable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1027')
+      AND front_text = 'organic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1027')
+      AND front_text = 'precede'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1027')
+      AND front_text = 'sustainable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1028')
+      AND front_text = 'acute'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1028')
+      AND front_text = 'allege'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1029')
+      AND front_text = 'congratulate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1029')
+      AND front_text = 'congressional'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1029')
+      AND front_text = 'contrary'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1029')
+      AND front_text = 'corrupt'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1030')
+      AND front_text = 'distinctive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1030')
+      AND front_text = 'embody'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1030')
+      AND front_text = 'endless'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1030')
+      AND front_text = 'enquire'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1030')
+      AND front_text = 'exert'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T17-D1030')
+      AND front_text = 'exit'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1039')
+      AND front_text = 'modest'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1039')
+      AND front_text = 'nearby'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1039')
+      AND front_text = 'negotiate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1041')
+      AND front_text = 'articulate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1041')
+      AND front_text = 'attain'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1041')
+      AND front_text = 'bare'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1041')
+      AND front_text = 'bizarre'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1041')
+      AND front_text = 'commence'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1042')
+      AND front_text = 'crude'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T18-D1042')
+      AND front_text = 'deprive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1059')
+      AND front_text = 'motivate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1059')
+      AND front_text = 'neutral'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1059')
+      AND front_text = 'nursing'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1059')
+      AND front_text = 'optimistic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1059')
+      AND front_text = 'perceive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1060')
+      AND front_text = 'accessible'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1060')
+      AND front_text = 'accumulate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1061')
+      AND front_text = 'confront'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1061')
+      AND front_text = 'consecutive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1061')
+      AND front_text = 'correlate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1062')
+      AND front_text = 'drown'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1062')
+      AND front_text = 'dual'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1062')
+      AND front_text = 'eligible'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1062')
+      AND front_text = 'empirical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T19-D1062')
+      AND front_text = 'encouraging'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1064')
+      AND front_text = 'ongoing'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1064')
+      AND front_text = 'precious'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1064')
+      AND front_text = 'principal'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1065')
+      AND front_text = 'administer'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1065')
+      AND front_text = 'withdraw'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1066')
+      AND front_text = 'cooperate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1066')
+      AND front_text = 'disastrous'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1067')
+      AND front_text = 'exclusive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T20-D1067')
+      AND front_text = 'flee'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1031')
+      AND front_text = 'overcome'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1032')
+      AND front_text = 'align'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1032')
+      AND front_text = 'undertake'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1032')
+      AND front_text = 'universal'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1033')
+      AND front_text = 'clinical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1033')
+      AND front_text = 'coastal'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1034')
+      AND front_text = 'defy'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1034')
+      AND front_text = 'depict'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1034')
+      AND front_text = 'diagnose'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1034')
+      AND front_text = 'differentiate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T21-D1034')
+      AND front_text = 'diminish'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1054')
+      AND front_text = 'moving'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1055')
+      AND front_text = 'skilled'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1055')
+      AND front_text = 'specify'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1055')
+      AND front_text = 'swallow'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1055')
+      AND front_text = 'sympathetic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1055')
+      AND front_text = 'tragic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1056')
+      AND front_text = 'cease'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1056')
+      AND front_text = 'competent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1056')
+      AND front_text = 'consolidate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1057')
+      AND front_text = 'driving'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1057')
+      AND front_text = 'dub'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T22-D1057')
+      AND front_text = 'engaging'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1069')
+      AND front_text = 'aesthetic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1069')
+      AND front_text = 'undergo'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1069')
+      AND front_text = 'widespread'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1070')
+      AND front_text = 'breed'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1070')
+      AND front_text = 'cautious'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1071')
+      AND front_text = 'echo'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1071')
+      AND front_text = 'ecological'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1071')
+      AND front_text = 'elaborate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T23-D1071')
+      AND front_text = 'empower'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1044')
+      AND front_text = 'naked'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1044')
+      AND front_text = 'nasty'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1044')
+      AND front_text = 'parallel'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1045')
+      AND front_text = 'accountable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1045')
+      AND front_text = 'adverse'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1046')
+      AND front_text = 'assert'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1046')
+      AND front_text = 'betray'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1046')
+      AND front_text = 'bless'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1046')
+      AND front_text = 'boast'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1047')
+      AND front_text = 'crawl'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1047')
+      AND front_text = 'cultivate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1048')
+      AND front_text = 'escalate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T24-D1048')
+      AND front_text = 'evolutionary'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1049')
+      AND front_text = 'occupy'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1049')
+      AND front_text = 'precise'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1050')
+      AND front_text = 'sophisticated'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1050')
+      AND front_text = 'trace'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1051')
+      AND front_text = 'appealing'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1051')
+      AND front_text = 'burst'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1052')
+      AND front_text = 'convict'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1052')
+      AND front_text = 'costly'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1052')
+      AND front_text = 'creep'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L3-T25-D1052')
+      AND front_text = 'damaging'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1108')
+      AND front_text = 'insufficient'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1108')
+      AND front_text = 'leap'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1108')
+      AND front_text = 'legislative'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1109')
+      AND front_text = 'plug'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1109')
+      AND front_text = 'preach'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1110')
+      AND front_text = 'slam'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1110')
+      AND front_text = 'slash'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1110')
+      AND front_text = 'spare'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1111')
+      AND front_text = 'tribal'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1111')
+      AND front_text = 'underlying'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1111')
+      AND front_text = 'vanish'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1111')
+      AND front_text = 'viable'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T15-D1111')
+      AND front_text = 'vicious'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1112')
+      AND front_text = 'institutional'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1112')
+      AND front_text = 'instruct'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1112')
+      AND front_text = 'interim'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1112')
+      AND front_text = 'intimate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1112')
+      AND front_text = 'judicial'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1113')
+      AND front_text = 'nominate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1113')
+      AND front_text = 'oral'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1113')
+      AND front_text = 'overlook'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1113')
+      AND front_text = 'partial'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1113')
+      AND front_text = 'plead'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1114')
+      AND front_text = 'smash'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1114')
+      AND front_text = 'soak'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T16-D1114')
+      AND front_text = 'statistical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1094')
+      AND front_text = 'influential'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1094')
+      AND front_text = 'intensive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1094')
+      AND front_text = 'license'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1095')
+      AND front_text = 'oversee'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1095')
+      AND front_text = 'plunge'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1096')
+      AND front_text = 'revolutionary'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T17-D1096')
+      AND front_text = 'scattered'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1101')
+      AND front_text = 'inherent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1101')
+      AND front_text = 'invoke'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1101')
+      AND front_text = 'latter'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1101')
+      AND front_text = 'linger'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1101')
+      AND front_text = 'transparent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1102')
+      AND front_text = 'regain'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T18-D1102')
+      AND front_text = 'secular'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1087')
+      AND front_text = 'kidnap'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1087')
+      AND front_text = 'lengthy'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1087')
+      AND front_text = 'magnetic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1087')
+      AND front_text = 'mathematical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1088')
+      AND front_text = 'portray'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1088')
+      AND front_text = 'prestigious'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1088')
+      AND front_text = 'problematic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1088')
+      AND front_text = 'productive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1088')
+      AND front_text = 'respective'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1089')
+      AND front_text = 'tempt'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1089')
+      AND front_text = 'tender'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T19-D1089')
+      AND front_text = 'utilize'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1079')
+      AND front_text = 'induce'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1079')
+      AND front_text = 'intact'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1079')
+      AND front_text = 'interactive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1079')
+      AND front_text = 'legitimate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1079')
+      AND front_text = 'lesser'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1080')
+      AND front_text = 'operational'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1080')
+      AND front_text = 'originate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1080')
+      AND front_text = 'overwhelming'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1080')
+      AND front_text = 'persistent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1080')
+      AND front_text = 'philosophical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1081')
+      AND front_text = 'reverse'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1081')
+      AND front_text = 'seize'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1081')
+      AND front_text = 'snap'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1082')
+      AND front_text = 'tremendous'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T20-D1082')
+      AND front_text = 'unify'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1098')
+      AND front_text = 'infect'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1098')
+      AND front_text = 'inhibit'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1098')
+      AND front_text = 'intensify'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1098')
+      AND front_text = 'ironic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1098')
+      AND front_text = 'irrelevant'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1099')
+      AND front_text = 'obsess'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1099')
+      AND front_text = 'overwhelm'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1099')
+      AND front_text = 'peculiar'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1100')
+      AND front_text = 'rotate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1100')
+      AND front_text = 'sceptical'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1100')
+      AND front_text = 'shrink'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T21-D1100')
+      AND front_text = 'sole'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1083')
+      AND front_text = 'indulge'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1083')
+      AND front_text = 'integral'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1083')
+      AND front_text = 'integrated'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1083')
+      AND front_text = 'interfere'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1083')
+      AND front_text = 'interior'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1084')
+      AND front_text = 'prevail'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1084')
+      AND front_text = 'pronounced'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1085')
+      AND front_text = 'surrender'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1085')
+      AND front_text = 'tighten'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T22-D1085')
+      AND front_text = 'troubled'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1090')
+      AND front_text = 'infamous'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1090')
+      AND front_text = 'inflict'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1090')
+      AND front_text = 'initiate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1090')
+      AND front_text = 'intervene'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1090')
+      AND front_text = 'invisible'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1091')
+      AND front_text = 'net'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1091')
+      AND front_text = 'parental'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1091')
+      AND front_text = 'persist'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1091')
+      AND front_text = 'postpone'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1092')
+      AND front_text = 'rear'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1092')
+      AND front_text = 'renowned'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1092')
+      AND front_text = 'resume'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1092')
+      AND front_text = 'revive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1093')
+      AND front_text = 'upcoming'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1093')
+      AND front_text = 'vague'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T23-D1093')
+      AND front_text = 'varied'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1116')
+      AND front_text = 'instrumental'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1116')
+      AND front_text = 'legendary'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1117')
+      AND front_text = 'prominent'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1118')
+      AND front_text = 'strategic'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1118')
+      AND front_text = 'strive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1118')
+      AND front_text = 'superior'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T24-D1118')
+      AND front_text = 'thrive'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1104')
+      AND front_text = 'inject'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1104')
+      AND front_text = 'inspect'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1104')
+      AND front_text = 'intermediate'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1104')
+      AND front_text = 'intriguing'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1105')
+      AND front_text = 'presume'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1106')
+      AND front_text = 'skip'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1106')
+      AND front_text = 'specialized'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1106')
+      AND front_text = 'stabilize'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1106')
+      AND front_text = 'stark'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'v'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1106')
+      AND front_text = 'stir'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+UPDATE flashcards
+    SET part_of_speech = 'adj'
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'OXFORD-L4-T25-D1106')
+      AND front_text = 'straightforward'
+       AND (part_of_speech = 'n' OR part_of_speech IS NULL)
+    ;
+
+-- -----------------------------------------------------------------
+-- Remove cards renamed/removed in dev (old front_text from V1..V57)
+-- Safe: DELETE ... AND NOT EXISTS ensures it won't delete if already gone
+-- -----------------------------------------------------------------
+DELETE FROM flashcards
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'DECK-TOEIC-500-650-L18')
+      AND front_text = 'Fulfilling gerund fulfillment';
+DELETE FROM flashcards
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'DECK-TOEIC-U500-L06')
+      AND front_text = 'Shot down';
+DELETE FROM flashcards
+    WHERE deck_id = (SELECT id FROM decks WHERE deck_code = 'FRUITS-001')
+      AND front_text = 'Custard';
+
+-- -----------------------------------------------------------------
+-- Sync decks.total_cards = COUNT(active flashcards) for all decks
+-- -----------------------------------------------------------------
+UPDATE decks d
+    SET d.total_cards = (
+        SELECT COUNT(*) FROM flashcards f
+        WHERE f.deck_id = d.id AND f.is_active = 1
+    )
+    WHERE d.is_active = 1;

@@ -184,7 +184,7 @@ public class DeckServiceImpl implements DeckService {
 
         if (isUserAdmin(currentUser) || hasFilters) {
             org.springframework.data.jpa.domain.Specification<Deck> spec = DeckSpecification.filterDecks(
-                    search, levelId, topicId, tagId, difficulty, status, visibility
+                    search, levelId, topicId, tagId, difficulty, status, visibility, isUserAdmin(currentUser)
             );
             page = deckRepository.findAll(spec, pageable);
         } else if (currentUser == null || currentUser.getCurrentLevel() == null) {

@@ -10,5 +10,7 @@ public record ConversationScenarioDto(
         String userRole,
         String description,
         String openingLine,
-        Boolean isActive
+        Boolean isActive,
+        Long topicId,
+        String topicName
 ) {}

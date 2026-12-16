@@ -21,14 +21,17 @@ public class DeckSpecification {
             Long tagId,
             DeckDifficulty difficulty,
             DeckStatus status,
-            DeckVisibility visibility
+            DeckVisibility visibility,
+            boolean includeInactive
     ) {
         return (root, query, cb) -> {
             query.distinct(true);
             List<Predicate> predicates = new ArrayList<>();
 
-            // Active & non-deleted
-            predicates.add(cb.equal(root.get("isActive"), true));
+            // Admin content tools must see inactive drafts and archived records too.
+            if (!includeInactive) {
+                predicates.add(cb.equal(root.get("isActive"), true));
+            }
             predicates.add(cb.isNull(root.get("deletedAt")));
 
             // Search (title, deckCode, slug, description)
@@ -38,7 +41,13 @@ public class DeckSpecification {
                 Predicate codeLike = cb.like(cb.lower(root.get("deckCode")), pattern);
                 Predicate slugLike = cb.like(cb.lower(root.get("slug")), pattern);
                 Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
-                predicates.add(cb.or(titleLike, codeLike, slugLike, descLike));
+                List<Predicate> searchPredicates = new ArrayList<>(List.of(titleLike, codeLike, slugLike, descLike));
+                try {
+                    searchPredicates.add(cb.equal(root.get("id"), Long.parseLong(search.trim())));
+                } catch (NumberFormatException ignored) {
+                    // Text search stays limited to indexed/user-facing deck fields.
+                }
+                predicates.add(cb.or(searchPredicates.toArray(new Predicate[0])));
             }
 
             // Level ID

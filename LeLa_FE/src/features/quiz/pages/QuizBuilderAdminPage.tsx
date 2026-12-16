@@ -5,11 +5,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
 import { message, Switch } from 'antd';
 import { quizzesApi } from '../api/quizzes.api';
-import { decksApi } from '../../study-content/api/decks.api';
+import { DeckSelect } from '../../study-content/components/DeckSelect';
 import { examTypesApi } from '../../master-data/api/exam-types.api';
 import { Button } from '../../../shared/components/ui/Button';
 import { Input } from '../../../shared/components/ui/Input';
 import { apiClient } from '../../../shared/lib/api';
+import { queryKeys } from '../../../shared/lib/queryKeys';
 
 type OptionFormValues = {
   id?: number;
@@ -123,7 +124,7 @@ function QuestionOptions({
   return (
     <div className="h-full flex flex-col">
       <div className="flex justify-between items-center mb-4">
-        <label className="text-sm font-medium text-geist-gray-1000">Lua chon dap an</label>
+        <label className="text-sm font-medium text-geist-gray-1000">Lựa chọn đáp án</label>
         {!isTrueFalse && (
           <Button
             type="button"
@@ -131,7 +132,7 @@ function QuestionOptions({
             size="sm"
             onClick={() => append({ optionKey: '', optionText: '', isCorrect: false, displayOrder: fields.length + 1 })}
           >
-            <Plus className="w-3.5 h-3.5 mr-1" /> Them dap an
+            <Plus className="w-3.5 h-3.5 mr-1" /> Thêm đáp án
           </Button>
         )}
       </div>
@@ -150,7 +151,7 @@ function QuestionOptions({
             </div>
             <div className="flex-1 flex gap-2">
               <textarea
-                placeholder="Noi dung dap an"
+                placeholder="Nội dung đáp án"
                 className="flex-1 bg-geist-bg-100 resize-none rounded-md border border-geist-gray-400 px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] transition-colors overflow-hidden"
                 rows={1}
                 readOnly={isTrueFalse}
@@ -208,11 +209,11 @@ function QuestionCard({
           <div>
             <div className="flex justify-between items-center mb-2">
               <label className="text-sm font-medium text-geist-gray-1000 block">
-                Noi dung cau hoi <span className="text-geist-gray-500 font-sans text-xs ml-1">#{qIndex + 1}</span>
+                Nội dung câu hỏi <span className="text-geist-gray-500 font-sans text-xs ml-1">#{qIndex + 1}</span>
               </label>
               <div className="flex items-center gap-4">
                 <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-geist-gray-1000">
-                  <span className="text-xs">Hoat dong</span>
+                  <span className="text-xs">Hoạt động</span>
                   <Controller
                     name={`questions.${qIndex}.isActive`}
                     control={control}
@@ -227,7 +228,7 @@ function QuestionCard({
                     className="text-[var(--brand-700)] hover:text-[var(--brand-700)] hover:bg-[var(--brand-50)] h-7 px-2"
                     onClick={() => onSaveSingleQuestion(qIndex)}
                   >
-                    <Save className="w-3.5 h-3.5 mr-1.5" /> Luu
+                    <Save className="w-3.5 h-3.5 mr-1.5" /> Lưu
                   </Button>
                 )}
                 <Button
@@ -237,7 +238,7 @@ function QuestionCard({
                   className="text-geist-red-600 hover:text-geist-red-800 hover:bg-geist-red-50 -mr-2 h-7 px-2"
                   onClick={() => removeQuestion(qIndex)}
                 >
-                  <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Xoa
+                  <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Xóa
                 </Button>
               </div>
             </div>
@@ -249,38 +250,38 @@ function QuestionCard({
                 e.currentTarget.style.height = 'auto';
                 e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
               }}
-              placeholder="Nhap noi dung cau hoi..."
+              placeholder="Nhập nội dung câu hỏi..."
             />
-            {errors.questions?.[qIndex]?.questionText && <span className="text-xs text-geist-red-800">Bat buoc</span>}
+            {errors.questions?.[qIndex]?.questionText && <span className="text-xs text-geist-red-800">Bắt buộc</span>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-geist-gray-1000">Loai cau hoi</label>
+              <label className="text-sm font-medium text-geist-gray-1000">Loại câu hỏi</label>
               <select
                 {...register(`questions.${qIndex}.questionType`)}
                 disabled={globalQuizType !== 'MIXED'}
                 className="flex h-9 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 py-1.5 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors disabled:opacity-50 disabled:bg-geist-bg-200"
               >
-                <option value="MULTIPLE_CHOICE">Trac nghiem</option>
-                <option value="TRUE_FALSE">Dung / Sai</option>
-                <option value="FILL_BLANK">Dien vao cho trong</option>
+                <option value="MULTIPLE_CHOICE">Trắc nghiệm</option>
+                <option value="TRUE_FALSE">Đúng / Sai</option>
+                <option value="FILL_BLANK">Điền vào chỗ trống</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-geist-gray-1000">Diem</label>
+                <label className="text-sm font-medium text-geist-gray-1000">Điểm</label>
                 <Input type="number" {...register(`questions.${qIndex}.points`)} min="1" className="h-9 bg-transparent" />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-geist-gray-1000">Thu tu</label>
+                <label className="text-sm font-medium text-geist-gray-1000">Thứ tự</label>
                 <Input type="number" {...register(`questions.${qIndex}.displayOrder`)} min="0" className="h-9 bg-transparent" />
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-geist-gray-1000">Giai thich</label>
+            <label className="text-sm font-medium text-geist-gray-1000">Giải thích</label>
             <textarea
               {...register(`questions.${qIndex}.explanation`)}
               className="flex w-full resize-none rounded-md border border-geist-gray-400 bg-transparent px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors overflow-hidden"
@@ -289,7 +290,7 @@ function QuestionCard({
                 e.currentTarget.style.height = 'auto';
                 e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
               }}
-              placeholder="Giai thich cho dap an dung..."
+              placeholder="Giải thích cho đáp án đúng..."
             />
           </div>
         </div>
@@ -336,7 +337,7 @@ export function QuizBuilderAdminPage() {
     },
   });
 
-  const { register, handleSubmit, control, reset, getValues, setValue, watch, formState: { errors } } = useForm<QuizFormValues>({
+  const { register, handleSubmit, control, reset, getValues, setValue, setError, watch, formState: { errors } } = useForm<QuizFormValues>({
     defaultValues: {
       quizCategory: 'NORMAL',
       quizType: 'MIXED',
@@ -357,11 +358,6 @@ export function QuizBuilderAdminPage() {
   const watchQuizType = useWatch({ control, name: 'quizType' });
   const watchQuizCategory = watch('quizCategory');
   const watchExamTypeId = watch('examTypeId');
-
-  const { data: decksData } = useQuery({
-    queryKey: ['admin-decks'],
-    queryFn: () => decksApi.getAll({ size: 100 }),
-  });
 
   const { data: examTypesData } = useQuery({
     queryKey: ['admin-exam-types'],
@@ -432,22 +428,39 @@ export function QuizBuilderAdminPage() {
       isEditing
         ? quizzesApi.update(Number(id), { ...values, createdById: 1 })
         : quizzesApi.create({ ...values, createdById: 1 }),
-    onSuccess: (res) => {
-      message.success(isEditing ? 'Cap nhat bai kiem tra thanh cong' : 'Tao bai kiem tra thanh cong');
+    onSuccess: (res, values) => {
+      message.success(isEditing ? 'Cập nhật bài kiểm tra thành công' : 'Tạo bài kiểm tra thành công');
       if (isEditing) {
         queryClient.setQueryData(['admin-quiz-detail', id], res);
       }
       queryClient.invalidateQueries({ queryKey: ['admin-quizzes'] });
-      if (!isEditing && res?.data?.id) {
-        navigate(`/admin/quizzes/${res.data.id}/edit`, { replace: true });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.learner });
+      if (values.deckId) queryClient.invalidateQueries({ queryKey: ['deck-quizzes', values.deckId] });
+      if (!isEditing) {
+        navigate('/admin/quizzes', { replace: true });
       }
     },
-    onError: (err: any) => message.error(err.response?.data?.message || 'Co loi xay ra'),
+    onError: (err: any) => {
+      const apiErrors = err.response?.data?.errors;
+      const formFields: Record<string, keyof QuizFormValues> = {
+        quizCode: 'quizCode', title: 'title', deckId: 'deckId', levelId: 'levelId',
+        quizCategory: 'quizCategory', timeLimitSeconds: 'timeLimitSeconds', passScore: 'passScore',
+      };
+      if (apiErrors && typeof apiErrors === 'object') {
+        Object.entries(apiErrors).forEach(([field, value]) => {
+          const target = formFields[field];
+          if (target && typeof value === 'string') {
+            setError(target, { type: 'server', message: value });
+          }
+        });
+      }
+      message.error(err.response?.data?.message || 'Có lỗi xảy ra');
+    },
   });
 
   const handleSaveSingleQuestion = (qIndex: number) => {
     if (!isEditing) {
-      message.error('Vui long luu bai kiem tra truoc khi luu tung cau hoi.');
+      message.error('Vui lòng lưu bài kiểm tra trước khi lưu từng câu hỏi.');
       return;
     }
 
@@ -498,49 +511,49 @@ export function QuizBuilderAdminPage() {
 
   const showDeckField = watchQuizCategory === 'NORMAL';
   const showLevelField = watchQuizCategory === 'NORMAL' || watchQuizCategory === 'FINAL' || watchQuizCategory === 'LEVEL_UP';
-  const levelLabel = watchQuizCategory === 'LEVEL_UP' ? 'Trinh do muc tieu' : 'Trinh do TOEIC';
+  const levelLabel = watchQuizCategory === 'LEVEL_UP' ? 'Trình độ mục tiêu' : 'Trình độ TOEIC';
 
   if (isEditing && isQuizLoading) {
-    return <div className="p-8 text-center text-geist-gray-600">Dang tai cau truc bai kiem tra...</div>;
+    return <div className="p-8 text-center text-geist-gray-600">Đang tải cấu trúc bài kiểm tra...</div>;
   }
 
   return (
     <div className="max-w-5xl mx-auto pb-24">
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="sticky top-0 z-40 bg-geist-bg-100 border-b border-geist-gray-300 pb-4 mb-8 pt-4 flex justify-between items-center shadow-sm -mx-6 px-6">
+        <div className="sticky top-0 z-40 bg-geist-bg-100 border-b border-geist-gray-300 pb-4 mb-8 pt-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 shadow-sm -mx-4 sm:-mx-6 px-4 sm:px-6 min-w-0">
           <div className="flex items-center gap-4">
             <Button type="button" variant="ghost" onClick={() => navigate('/admin/quizzes')} className="text-geist-gray-700 p-2">
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-geist-gray-1000 flex items-baseline gap-2">
-                {isEditing ? 'Chinh sua Bai kiem tra' : 'Tao Bai kiem tra moi'}
-                <span className="text-lg text-geist-gray-500 font-normal">({questionFields.length} cau hoi)</span>
+                {isEditing ? 'Chỉnh sửa bài kiểm tra' : 'Tạo bài kiểm tra mới'}
+                <span className="text-lg text-geist-gray-500 font-normal">({questionFields.length} câu hỏi)</span>
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 self-end sm:self-auto">
             <Button type="button" variant="outline" onClick={() => navigate('/admin/quizzes')}>
-              Huy
+              Hủy
             </Button>
             <Button type="submit" disabled={saveMutation.isPending}>
               <Save className="w-4 h-4 mr-2" />
-              {saveMutation.isPending ? 'Dang luu...' : 'Luu tat ca'}
+              {saveMutation.isPending ? 'Đang lưu...' : 'Lưu tất cả'}
             </Button>
           </div>
         </div>
 
         <section className="bg-geist-bg-200 border border-geist-gray-300 rounded-lg p-6 mb-8 shadow-sm">
-          <h2 className="text-lg font-medium text-geist-gray-1000 mb-6 pb-2 border-b border-geist-gray-200">Thong tin chung</h2>
+          <h2 className="text-lg font-medium text-geist-gray-1000 mb-6 pb-2 border-b border-geist-gray-200">Thông tin chung</h2>
 
-          <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-geist-gray-1000">Ma bai kiem tra</label>
-              <Input {...register('quizCode', { required: true })} placeholder="Vi du: QUIZ-001" />
-              {errors.quizCode && <span className="text-xs text-geist-red-800">Bat buoc</span>}
+              <label className="text-sm font-medium text-geist-gray-1000">Mã bài kiểm tra</label>
+              <Input {...register('quizCode', { required: true, maxLength: 50 })} placeholder="Ví dụ: QUIZ-001" />
+              {errors.quizCode && <span className="text-xs text-geist-red-800">{errors.quizCode.message || 'Mã bài kiểm tra là bắt buộc'}</span>}
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-geist-gray-1000">Phan loai</label>
+              <label className="text-sm font-medium text-geist-gray-1000">Phân loại</label>
               <select
                 {...register('quizCategory', { required: true })}
                 className="flex h-10 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors"
@@ -553,28 +566,25 @@ export function QuizBuilderAdminPage() {
                   }
                 }}
               >
-                <option value="NORMAL">Thong thuong</option>
-                <option value="PLACEMENT">Kiem tra dau vao</option>
-                <option value="FINAL">Kiem tra ket thuc</option>
-                <option value="LEVEL_UP">Kiem tra nang cap</option>
+                <option value="NORMAL">Thông thường</option>
+                <option value="PLACEMENT">Kiểm tra đầu vào</option>
+                <option value="FINAL">Kiểm tra kết thúc</option>
+                <option value="LEVEL_UP">Kiểm tra nâng cấp</option>
               </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             {showDeckField ? (
               <div className="space-y-2">
-                <label className="text-sm font-medium text-geist-gray-1000">Bo the (Deck)</label>
-                <select
-                  {...register('deckId', { required: showDeckField })}
-                  className="flex h-10 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors"
-                >
-                  <option value="">-- Chon bo the --</option>
-                  {decksData?.content?.map((deck: any) => (
-                    <option key={deck.id} value={deck.id}>{deck.title} (ID: {deck.id})</option>
-                  ))}
-                </select>
-                {errors.deckId && <span className="text-xs text-geist-red-800">Bat buoc</span>}
+                <label className="text-sm font-medium text-geist-gray-1000">Bộ thẻ</label>
+                <Controller
+                  name="deckId"
+                  control={control}
+                  rules={{ required: showDeckField }}
+                  render={({ field }) => <DeckSelect value={field.value} onChange={field.onChange} />}
+                />
+                {errors.deckId && <span className="text-xs text-geist-red-800">Vui lòng chọn bộ thẻ</span>}
               </div>
             ) : <div />}
 
@@ -586,24 +596,24 @@ export function QuizBuilderAdminPage() {
                   disabled={!toeicId}
                   className="flex h-10 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors disabled:opacity-60"
                 >
-                  <option value="">-- Chon trinh do --</option>
+                  <option value="">-- Chọn trình độ --</option>
                   {levelsData?.map((level: any) => (
                     <option key={level.id} value={level.id}>{formatLevelOptionLabel(level)}</option>
                   ))}
                 </select>
-                {errors.levelId && <span className="text-xs text-geist-red-800">Bat buoc</span>}
+                {errors.levelId && <span className="text-xs text-geist-red-800">Vui lòng chọn trình độ</span>}
               </div>
             ) : <div />}
           </div>
 
           <div className="space-y-2 mb-6">
-            <label className="text-sm font-medium text-geist-gray-1000">Tieu de bai kiem tra</label>
-            <Input {...register('title', { required: true })} placeholder="Nhap tieu de..." />
-            {errors.title && <span className="text-xs text-geist-red-800">Bat buoc</span>}
+            <label className="text-sm font-medium text-geist-gray-1000">Tiêu đề bài kiểm tra</label>
+            <Input {...register('title', { required: true, maxLength: 255 })} placeholder="Nhập tiêu đề..." />
+            {errors.title && <span className="text-xs text-geist-red-800">{errors.title.message || 'Tiêu đề là bắt buộc'}</span>}
           </div>
 
           <div className="space-y-2 mb-6">
-            <label className="text-sm font-medium text-geist-gray-1000">Mo ta</label>
+            <label className="text-sm font-medium text-geist-gray-1000">Mô tả</label>
             <textarea
               {...register('description')}
               className="flex w-full resize-none rounded-md border border-geist-gray-400 bg-transparent px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors overflow-hidden"
@@ -615,35 +625,38 @@ export function QuizBuilderAdminPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-geist-gray-1000">Loai bai kiem tra</label>
+              <label className="text-sm font-medium text-geist-gray-1000">Loại bài kiểm tra</label>
               <select
                 {...register('quizType', { required: true })}
                 className="flex h-10 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 py-2 text-sm text-geist-gray-1000 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] hover:border-geist-gray-600 transition-colors"
               >
-                <option value="MIXED">Hon hop</option>
-                <option value="MULTIPLE_CHOICE">Trac nghiem</option>
-                <option value="TRUE_FALSE">Dung / Sai</option>
-                <option value="FILL_BLANK">Dien vao cho trong</option>
+                <option value="MIXED">Hỗn hợp</option>
+                <option value="MULTIPLE_CHOICE">Trắc nghiệm</option>
+                <option value="TRUE_FALSE">Đúng / Sai</option>
+                <option value="FILL_BLANK">Điền vào chỗ trống</option>
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-geist-gray-1000">Thoi gian (giay)</label>
-                <Input type="number" {...register('timeLimitSeconds')} placeholder="Tuy chon" />
+                <label className="text-sm font-medium text-geist-gray-1000">Thời gian (giây)</label>
+                <Input type="number" {...register('timeLimitSeconds', { required: true, valueAsNumber: true, min: 1 })} placeholder="Nhập số giây" />
+                {errors.timeLimitSeconds && <span className="text-xs text-geist-red-800">Thời gian phải lớn hơn 0</span>}
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-geist-gray-1000">Diem do (0-100)</label>
-                <Input type="number" {...register('passScore')} placeholder="80" min="0" max="100" />
+                <label className="text-sm font-medium text-geist-gray-1000">Điểm đỗ (0–100)</label>
+                <Input type="number" {...register('passScore', { required: true, valueAsNumber: true, min: 0, max: 100 })} placeholder="80" min="0" max="100" />
+                {errors.passScore && <span className="text-xs text-geist-red-800">Điểm đỗ phải từ 0 đến 100</span>}
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-geist-gray-1000">So lan lam toi da</label>
-              <Input type="number" {...register('maxAttempts')} min="1" />
+              <label className="text-sm font-medium text-geist-gray-1000">Số lần làm tối đa</label>
+              <Input type="number" {...register('maxAttempts', { required: true, valueAsNumber: true, min: 1 })} min="1" />
+              {errors.maxAttempts && <span className="text-xs text-geist-red-800">Số lần làm phải từ 1 trở lên</span>}
             </div>
             <div className="space-y-2 flex flex-col justify-center mt-6">
               <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-geist-gray-1000">
@@ -652,7 +665,7 @@ export function QuizBuilderAdminPage() {
                   control={control}
                   render={({ field }) => <Switch checked={field.value} onChange={field.onChange} />}
                 />
-                Tron cau hoi
+                Trộn câu hỏi
               </label>
             </div>
             <div className="space-y-2 flex flex-col justify-center mt-6">
@@ -662,7 +675,7 @@ export function QuizBuilderAdminPage() {
                   control={control}
                   render={({ field }) => <Switch checked={field.value} onChange={field.onChange} />}
                 />
-                Hoat dong
+                Hoạt động
               </label>
             </div>
           </div>
@@ -671,8 +684,8 @@ export function QuizBuilderAdminPage() {
         <section>
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight text-geist-gray-1000">Danh sach cau hoi</h2>
-              <p className="text-sm text-geist-gray-600 mt-1">Quan ly noi dung chi tiet cua bai kiem tra</p>
+              <h2 className="text-xl font-semibold tracking-tight text-geist-gray-1000">Danh sách câu hỏi</h2>
+              <p className="text-sm text-geist-gray-600 mt-1">Quản lý nội dung chi tiết của bài kiểm tra</p>
             </div>
             <Button
               type="button"
@@ -688,7 +701,7 @@ export function QuizBuilderAdminPage() {
               })}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Them cau hoi
+              Thêm câu hỏi
             </Button>
           </div>
 
@@ -711,7 +724,7 @@ export function QuizBuilderAdminPage() {
 
           {questionFields.length === 0 && (
             <div className="p-12 border-2 border-dashed border-geist-gray-300 rounded-lg text-center bg-geist-bg-200">
-              <p className="text-geist-gray-600 mb-4">Bai kiem tra nay chua co cau hoi nao.</p>
+              <p className="text-geist-gray-600 mb-4">Bài kiểm tra này chưa có câu hỏi nào.</p>
               <Button
                 type="button"
                 variant="outline"
@@ -727,7 +740,7 @@ export function QuizBuilderAdminPage() {
                 })}
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Them cau hoi dau tien
+                Thêm câu hỏi đầu tiên
               </Button>
             </div>
           )}

@@ -47,6 +47,18 @@ export const VoiceConversationPage: React.FC = () => {
     return Array.isArray(raw) ? raw : [];
   }, [scenariosResp?.data]);
 
+  const startBlockedReason = !status
+    ? isStatusLoading ? 'Đang kiểm tra điều kiện bắt đầu...' : 'Không tải được trạng thái hội thoại.'
+    : status.canStart === false
+      ? status.canStartReason || status.quotaReason || 'Gói hiện tại chưa cho phép bắt đầu buổi hội thoại.'
+      : status.unlocked === false
+        ? 'Bạn cần học đủ 20 thẻ REVIEW để mở khóa hội thoại.'
+        : status.hasInProgressSession
+          ? 'Bạn đang có một buổi hội thoại chưa kết thúc.'
+          : scenarios.length === 0
+            ? 'Chưa có tình huống phù hợp với trình độ và chủ đề bộ thẻ đã học.'
+            : !selectedScenarioSlug ? 'Hãy chọn một tình huống để tiếp tục.' : null;
+
   // Tự động chọn kịch bản đầu tiên ngay khi tải trang xong
   useEffect(() => {
     if (scenarios.length > 0 && !selectedScenarioSlug) {
@@ -218,7 +230,11 @@ export const VoiceConversationPage: React.FC = () => {
             <div>
               <span className="text-xs font-bold text-slate-400 ">Lượt Còn Lại Hôm Nay</span>
               <div className="text-2xl font-black text-slate-800">
-                Không giới hạn
+                {status?.remainingQuota === -1
+                  ? 'Chưa cấu hình hạn mức'
+                  : Number.isFinite(status?.remainingQuota)
+                    ? `${status.remainingQuota} lượt`
+                    : '—'}
               </div>
             </div>
           </div>
@@ -251,10 +267,12 @@ export const VoiceConversationPage: React.FC = () => {
               {scenarios.map((sc: any) => {
                 const isSelected = selectedScenarioSlug === sc.slug;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={sc.id}
                     onClick={() => setSelectedScenarioSlug(sc.slug)}
-                    className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                    aria-pressed={isSelected}
+                    className={`w-full p-4 text-left rounded-2xl border-2 cursor-pointer transition-all ${
                       isSelected
                         ? 'border-orange-500 bg-orange-50/60 shadow-md ring-2 ring-orange-400/20'
                         : 'border-slate-200 hover:border-orange-200 bg-slate-50/30'
@@ -267,10 +285,15 @@ export const VoiceConversationPage: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 line-clamp-2">{sc.description}</p>
+                    {sc.topicName && (
+                      <span className="inline-flex mt-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">
+                        {sc.topicName}
+                      </span>
+                    )}
                     <div className="text-[11px] text-orange-600 font-semibold mt-2">
                       Vai của bạn: {sc.userRole}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -304,11 +327,12 @@ export const VoiceConversationPage: React.FC = () => {
         </div>
 
         {/* Nút Bắt Đầu — Không bao giờ bị disabled */}
-        <div className="text-center pt-2">
+        <div className="sticky bottom-0 z-30 text-center pt-3 pb-3 bg-[var(--bg)]/95 backdrop-blur-sm">
           <Button
             type="primary"
             size="large"
             loading={startMutation.isPending}
+            disabled={Boolean(startBlockedReason) || isStatusLoading || isScenariosLoading}
             onClick={handleStart}
             className="rounded-2xl font-black bg-orange-600 hover:bg-orange-700 h-14 px-10 text-lg shadow-lg shadow-orange-600/30 flex items-center gap-3 mx-auto text-white border-none cursor-pointer"
           >
@@ -316,6 +340,11 @@ export const VoiceConversationPage: React.FC = () => {
             Bắt Đầu Cuộc Gọi Với AI
             <ArrowRight className="w-5 h-5" />
           </Button>
+          {startBlockedReason && (
+            <p className="mt-2 text-sm font-semibold text-slate-600" role="status">
+              {startBlockedReason}
+            </p>
+          )}
         </div>
       </div>
 

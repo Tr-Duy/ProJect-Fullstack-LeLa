@@ -2,6 +2,8 @@ package com.lela.voice.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lela.flashcard.domain.Flashcard;
+import com.lela.deckenrollment.DeckEnrollmentRepository;
+import com.lela.deckenrollment.domain.DeckEnrollmentStatus;
 import com.lela.users.domain.Users;
 import com.lela.users.UsersRepository;
 import com.lela.voice.config.VoiceConfigurationProperties;
@@ -33,6 +35,7 @@ public class VoiceConversationServiceImpl implements VoiceConversationService {
     private final VoiceAiService voiceAiService;
     private final VoiceSessionFinalizer sessionFinalizer;
     private final ConversationScenarioRepository scenarioRepository;
+    private final DeckEnrollmentRepository deckEnrollmentRepository;
     private final ConversationSessionRepository sessionRepository;
     private final ConversationTurnRepository turnRepository;
     private final ConversationTargetWordRepository targetWordRepository;
@@ -176,13 +179,10 @@ public class VoiceConversationServiceImpl implements VoiceConversationService {
     public List<ConversationScenarioDto> getScenarios(Users user) {
         UserConversationLevel userLvl = levelService.getOrCreateLevel(user.getId(), user);
         int level = userLvl != null ? userLvl.getCurrentLevel() : 200;
-        List<ConversationScenario> scenarios = scenarioRepository.findActiveForLevel(level);
-        if (scenarios.isEmpty()) {
-            scenarios = scenarioRepository.findByIsActiveTrue();
-        }
-        if (scenarios.isEmpty()) {
-            scenarios = scenarioRepository.findAll();
-        }
+        List<Long> topicIds = deckEnrollmentRepository.findTopicIdsForUser(
+                user.getId(), List.of(DeckEnrollmentStatus.ACTIVE, DeckEnrollmentStatus.COMPLETED));
+        if (topicIds.isEmpty()) return List.of();
+        List<ConversationScenario> scenarios = scenarioRepository.findActiveForLevelAndTopics(level, topicIds);
         return scenarios.stream()
                 .map(s -> new ConversationScenarioDto(
                         s.getId(),
@@ -194,7 +194,9 @@ public class VoiceConversationServiceImpl implements VoiceConversationService {
                         s.getUserRole(),
                         s.getDescription(),
                         s.getOpeningLine(),
-                        s.getIsActive() != null ? s.getIsActive() : true
+                        s.getIsActive() != null ? s.getIsActive() : true,
+                        s.getTopic() != null ? s.getTopic().getId() : null,
+                        s.getTopic() != null ? s.getTopic().getName() : null
                 ))
                 .collect(Collectors.toList());
     }
@@ -202,22 +204,31 @@ public class VoiceConversationServiceImpl implements VoiceConversationService {
     @Override
     @Transactional
     public VoiceStartResponse startSession(Users user, VoiceStartRequest req) {
-        // 1. Chọn Scenario
-        ConversationScenario scenario = null;
-        if (req != null) {
-            if (req.scenarioId() != null) {
-                scenario = scenarioRepository.findById(req.scenarioId()).orElse(null);
-            }
-            if (scenario == null && req.scenarioSlug() != null && !req.scenarioSlug().isBlank()) {
-                scenario = scenarioRepository.findBySlug(req.scenarioSlug()).orElse(null);
-            }
+        // Validate explicit selections against the same level/topic rules used by the lobby.
+        UserConversationLevel userLevel = levelService.getOrCreateLevel(user.getId(), user);
+        List<Long> topicIds = deckEnrollmentRepository.findTopicIdsForUser(
+                user.getId(), List.of(DeckEnrollmentStatus.ACTIVE, DeckEnrollmentStatus.COMPLETED));
+        if (topicIds.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Hãy đăng ký học một bộ thẻ trước khi bắt đầu hội thoại.");
         }
-        if (scenario == null) {
-            UserConversationLevel lvl = levelService.getOrCreateLevel(user.getId(), user);
-            List<ConversationScenario> available = scenarioRepository.findActiveForLevel(lvl.getCurrentLevel());
-            if (available.isEmpty()) available = scenarioRepository.findByIsActiveTrue();
-            if (available.isEmpty()) available = scenarioRepository.findAll();
-            if (available.isEmpty()) throw new IllegalStateException("Không có kịch bản hội thoại khả dụng.");
+        List<ConversationScenario> available = scenarioRepository.findActiveForLevelAndTopics(
+                userLevel.getCurrentLevel(), topicIds);
+        if (available.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Chưa có tình huống phù hợp với trình độ và chủ đề bộ thẻ đã học.");
+        }
+
+        ConversationScenario scenario;
+        if (req != null && (req.scenarioId() != null || (req.scenarioSlug() != null && !req.scenarioSlug().isBlank()))) {
+            scenario = available.stream()
+                    .filter(candidate -> req.scenarioId() != null
+                            ? candidate.getId().equals(req.scenarioId())
+                            : candidate.getSlug().equals(req.scenarioSlug()))
+                    .findFirst()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                            "Tình huống này không khả dụng với trình độ hoặc bộ thẻ bạn đã học."));
+        } else {
             scenario = available.get(new Random().nextInt(available.size()));
         }
 

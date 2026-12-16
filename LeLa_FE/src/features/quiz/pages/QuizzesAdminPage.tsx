@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Edit2, Trash2, Upload, Search, Filter } from 'lucide-react';
 import { quizzesApi } from '../api/quizzes.api';
-import { decksApi } from '../../study-content/api/decks.api';
+import { useDeckOptions } from '../../study-content/hooks/useDeckOptions';
 import { examTypesApi } from '../../master-data/api/exam-types.api';
 import { useNavigate } from 'react-router-dom';
 import { message, Modal as AntdModal } from 'antd';
@@ -38,11 +38,7 @@ export function QuizzesAdminPage() {
     enabled: !!toeicId,
   });
 
-  const { data: decksData } = useQuery({
-    queryKey: ['admin-decks'],
-    queryFn: () => decksApi.getAll({ size: 300 }),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { decks } = useDeckOptions();
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-quizzes', page, pageSize, selectedLevelId, selectedDifficulty, searchQuery],
@@ -257,7 +253,7 @@ export function QuizzesAdminPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-800 text-xs font-medium">
-                      {decksData?.content?.find((d: any) => d.id === quiz.deckId)?.title || (quiz.deckId ? `Deck #${quiz.deckId}` : '--')}
+                      {decks.find((deck) => deck.id === quiz.deckId)?.title || (quiz.deckId ? `Deck #${quiz.deckId}` : '--')}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${

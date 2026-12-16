@@ -13,6 +13,7 @@ import { Button } from '../../../shared/components/ui/Button';
 import { Input } from '../../../shared/components/ui/Input';
 import { Modal } from '../../../shared/components/ui/Modal';
 import { useAuth } from '../../../shared/providers/AuthProvider';
+import { invalidateDeckData } from '../../../shared/lib/queryKeys';
 
 type FormValues = {
   title: string;
@@ -193,7 +194,7 @@ export function DecksAdminPage() {
       setIsModalOpen(false);
       reset();
       setEditingDeck(null);
-      queryClient.invalidateQueries({ queryKey: ['decks-admin'] });
+      void invalidateDeckData(queryClient);
     },
     onError: (err: any) => message.error(err.response?.data?.message || 'Có lỗi xảy ra'),
   });
@@ -202,7 +203,7 @@ export function DecksAdminPage() {
     mutationFn: ({ id, data }: { id: number; data: Partial<FormValues> }) => decksApi.update(id, data),
     onSuccess: () => {
       message.success('Cập nhật thành công');
-      queryClient.invalidateQueries({ queryKey: ['decks-admin'] });
+      void invalidateDeckData(queryClient);
     },
     onError: () => message.error('Có lỗi xảy ra khi cập nhật'),
   });
@@ -211,7 +212,7 @@ export function DecksAdminPage() {
     mutationFn: (id: number) => decksApi.delete(id),
     onSuccess: () => {
       message.success('Xóa bộ thẻ thành công');
-      queryClient.invalidateQueries({ queryKey: ['decks-admin'] });
+      void invalidateDeckData(queryClient);
     },
   });
 

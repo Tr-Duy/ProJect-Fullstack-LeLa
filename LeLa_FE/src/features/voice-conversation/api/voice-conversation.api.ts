@@ -17,6 +17,14 @@ export interface VoiceStatusResponse {
   usedTurns?: number;
   remainingTurns?: number;
   canStart?: boolean;
+  subscriptionPlanCode?: string | null;
+  subscriptionPlanName?: string | null;
+  monthlyMinutesRemaining?: number | null;
+  monthlyMinutesLimit?: number | null;
+  trialSessionRemaining?: number | null;
+  trialEndsAt?: string | null;
+  quotaReason?: string | null;
+  canStartReason?: string | null;
   nextResetAt: string;
   currentLevel: number;
   initialBandMin: number;
@@ -39,6 +47,8 @@ export interface ConversationScenario {
   description: string;
   openingLine: string;
   isActive: boolean;
+  topicId?: number | null;
+  topicName?: string | null;
 }
 
 export interface VoiceTargetWordDto {
