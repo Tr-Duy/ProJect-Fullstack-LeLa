@@ -31,5 +31,9 @@ export const quizzesApi = {
       params: { category, examTypeId, levelId }
     });
     return res.data;
-  }
+  },
+  getRoadmap: async (): Promise<ApiResponse<any>> => {
+    const res = await apiClient.get<ApiResponse<any>>('/quizzes/roadmap');
+    return res.data;
+  },
 };
