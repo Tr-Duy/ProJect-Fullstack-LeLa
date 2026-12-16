@@ -12,6 +12,8 @@ import com.lela.QuizAttemptOption.domain.QuizAttemptOption;
 import com.lela.QuizQuestion.domain.QuestionType;
 import com.lela.users.UsersRepository;
 import com.lela.users.domain.Users;
+import com.lela.deck.DeckRepository;
+import com.lela.flashcard.DeckValidCardService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -35,6 +37,8 @@ public class TimedQuizEngine {
     private final UsersRepository users;
     private final TimedQuizStateRepository states;
     private final ObjectMapper json;
+    private final DeckRepository deckRepository;
+    private final DeckValidCardService deckAccess;
 
     @Data public static class Cell {
         private String id;
@@ -110,6 +114,18 @@ public class TimedQuizEngine {
 
     @Transactional
     public View start(String type) {
+        return start(type, null);
+    }
+
+    @Transactional
+    public View startForDeck(String type, Long deckId) {
+        if (deckId == null) throw new IllegalArgumentException("deckId là bắt buộc");
+        var deck = deckRepository.findById(deckId).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bộ thẻ."));
+        deckAccess.assertCanAccessDeck(deck);
+        return start(type, deckId);
+    }
+
+    private View start(String type, Long deckId) {
         boolean meaning = type.equals("MULTIPLE_CHOICE_MEANING");
         if (!(meaning || type.equals("MATCHING_PAIRS")) || (meaning ? !config.isMultipleChoiceEnabled() : !config.isMatchingEnabled()))
             throw new IllegalArgumentException("Dạng bài đang tắt hoặc không được hỗ trợ");
@@ -118,9 +134,31 @@ public class TimedQuizEngine {
                 || config.getErrorPenalty().signum() < 0) throw new IllegalStateException("Invalid vocabulary quiz configuration");
         Users user = currentUser();
         Long level = user.getCurrentLevel() == null ? null : user.getCurrentLevel().getId();
-        List<VocabularyGenerator.Item> items = generator.generate(type, generator.clean(vocabulary.findSystemWords(config.getSystemOwner(), level)),
-                meaning ? config.getQuestionCount() : config.getScreenCount());
-        Quiz quiz = quizzes.findByQuizCode(meaning ? "VOCAB-MEANING-V1" : "VOCAB-MATCHING-V1").orElseThrow();
+        List<com.lela.flashcard.domain.Flashcard> source = deckId == null
+                ? vocabulary.findSystemWords(config.getSystemOwner(), level)
+                : vocabulary.findActiveDeckCards(deckId);
+        List<VocabularyGenerator.Word> words = generator.clean(source);
+        if (deckId != null && words.size() < 4) throw new IllegalStateException(
+                "Bộ thẻ chưa đủ từ hợp lệ để mở bài (cần tối thiểu 4, hiện có " + words.size() + ").");
+        int requested = meaning ? config.getQuestionCount() : config.getScreenCount();
+        int count = deckId == null ? requested : meaning ? Math.min(requested, words.size()) : Math.min(requested, words.size() / 4);
+        List<VocabularyGenerator.Item> items = generator.generate(type, words, count, deckId == null);
+        String quizCode = deckId == null ? (meaning ? "VOCAB-MEANING-V1" : "VOCAB-MATCHING-V1")
+                : (meaning ? "VOCAB-CHOICE-DECK-" : "VOCAB-MATCH-DECK-") + deckId;
+        Quiz quiz = quizzes.findByQuizCode(quizCode).orElseGet(() -> {
+            Quiz created = new Quiz(); created.setQuizCode(quizCode);
+            created.setTitle(meaning ? "Trắc nghiệm từ vựng" : "Ghép cặp từ - định nghĩa");
+            created.setDescription("Đề tự sinh từ bộ thẻ"); created.setQuizType(meaning
+                    ? com.lela.Quiz.domain.QuizType.MULTIPLE_CHOICE_MEANING
+                    : com.lela.Quiz.domain.QuizType.MATCHING_PAIRS);
+            created.setQuizCategory(deckId == null ? com.lela.Quiz.domain.QuizCategory.NORMAL : com.lela.Quiz.domain.QuizCategory.NORMAL);
+            created.setFormat(meaning ? com.lela.Quiz.domain.QuizFormat.VOCAB_CHOICE : com.lela.Quiz.domain.QuizFormat.VOCAB_MATCH);
+            created.setSystemGenerated(true); created.setIsActive(true); created.setPassScore(new BigDecimal("70"));
+            if (deckId != null) created.setDeck(source.getFirst().getDeck());
+            created.setLevel(deckId != null ? source.getFirst().getDeck().getLevel() : null);
+            created.setCreatedBy(user);
+            return quizzes.save(created);
+        });
         QuizAttempt attempt = new QuizAttempt();
         attempt.setQuiz(quiz); attempt.setUser(user); attempt.setPublicId(UUID.randomUUID().toString());
         attempt.setStartedAt(LocalDateTime.now()); attempt.setLevelAtAttempt(user.getCurrentLevel());
@@ -142,14 +180,17 @@ public class TimedQuizEngine {
             screen.setQuestionId(question.getId()); screen.setType(type); screen.setPrompt(question.getQuestionText());
             screen.setSeconds(question.getQuestionTimeLimitSeconds());
             if (meaning) {
+                boolean englishToVietnamese = deckId != null && java.util.concurrent.ThreadLocalRandom.current().nextBoolean();
                 for (var word : item.choices()) {
                     QuizAttemptOption option = new QuizAttemptOption();
-                    option.setAttemptQuestion(question); option.setOptionText(word.english());
+                    option.setAttemptQuestion(question); option.setOptionText(englishToVietnamese ? word.meaning() : word.english());
                     option.setIsCorrect(word.id() == item.words().getFirst().id());
                     option.setDisplayOrder(screen.getLeft().size()); option = options.save(option);
-                    String key = option.getId().toString(); screen.getLeft().add(new Cell(key, word.english()));
+                    String key = option.getId().toString(); screen.getLeft().add(new Cell(key, option.getOptionText()));
                     if (option.getIsCorrect()) screen.getSolution().put("answer", key);
                 }
+                if (deckId != null) screen.setPrompt(englishToVietnamese
+                        ? item.words().getFirst().english() : item.words().getFirst().meaning());
             } else {
                 for (var word : item.words()) {
                     String left = UUID.randomUUID().toString(), right = UUID.randomUUID().toString();

@@ -91,6 +91,12 @@ public class Quiz extends AuditableEntity {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true; // Quiz còn được sử dụng hay không.
 
+    @Column(name = "deactivated_reason", length = 40)
+    private String deactivatedReason;
+
+    @Column(name = "deactivated_at")
+    private LocalDateTime deactivatedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
     private Users createdBy;

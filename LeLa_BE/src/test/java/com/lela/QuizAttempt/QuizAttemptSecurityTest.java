@@ -99,7 +99,7 @@ class QuizAttemptSecurityTest {
         timedQuizEngine = new TimedQuizEngine(
                 timedQuizProperties, vocabularyRepository, vocabularyGenerator, quizRepository,
                 quizAttemptRepository, quizAttemptQuestionRepository, quizAttemptOptionRepository,
-                usersRepository, timedQuizStateRepository, objectMapper
+                usersRepository, timedQuizStateRepository, objectMapper, deckRepository, deckValidCardService
         );
         quizAttemptService = new QuizAttemptServiceImpl(
                 quizAttemptRepository, quizRepository, usersRepository, levelRepository,

@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest @ActiveProfiles("test") @Transactional
 class TimedVocabularyIntegrationTest {
     @Autowired TimedQuizEngine engine;
+    @Autowired VocabularyRepository vocabulary;
+    @Autowired VocabularyGenerator generator;
     @Autowired TimedQuizStateRepository states;
     @Autowired QuizAttemptService service;
     @Autowired QuizAttemptRepository attempts;
@@ -56,6 +58,21 @@ class TimedVocabularyIntegrationTest {
         var req = new QuizSubmitRequest(); req.setAnswers(answers); req.setAbandoned(exit); return service.submit(id, req);
     }
     TimedQuizEngine.Session session(long id) { return engine.read(states.findById(id).orElseThrow()); }
+
+    @Test void deckGeneratedModesUseOnlyCardsFromTheSelectedDeckAndExposeDynamicCount() {
+        var source = generator.clean(vocabulary.findActiveDeckCards(18L));
+        assertTrue(source.size() >= 4);
+        var choice = engine.startForDeck("MULTIPLE_CHOICE_MEANING", 18L);
+        assertTrue(choice.total() <= source.size());
+        Set<String> allowed = new HashSet<>();
+        source.forEach(w -> { allowed.add(w.english()); allowed.add(w.meaning()); });
+        assertTrue(allowed.contains(choice.prompt()));
+        assertTrue(choice.left().stream().allMatch(c -> allowed.contains(c.getText())));
+        var matching = engine.startForDeck("MATCHING_PAIRS", 18L);
+        assertTrue(matching.total() <= source.size() / 4);
+        assertTrue(matching.left().stream().allMatch(c -> allowed.contains(c.getText())));
+        assertTrue(matching.right().stream().allMatch(c -> allowed.contains(c.getText())));
+    }
 
     @Test void meaningExitKeepsConfirmedAnswerInExistingResultHistoryAndDuplicateSubmit() {
         var view = engine.start("MULTIPLE_CHOICE_MEANING");
@@ -257,3 +274,4 @@ class TimedVocabularyIntegrationTest {
         assertEquals(3, result.getQuestions().size()); assertEquals(3, result.getAnswers().size());
     }
 }
+

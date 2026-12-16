@@ -109,6 +109,10 @@ public class VocabularyGenerator {
     }
 
     public List<Item> generate(String type, List<Word> source, int count) {
+        return generate(type, source, count, true);
+    }
+
+    public List<Item> generate(String type, List<Word> source, int count, boolean requireDistinctChoiceGroups) {
         int required = type.equals("MATCHING_PAIRS") ? count * 4 : Math.max(2, count);
         if (source.size() < required) throw new IllegalStateException("Kho từ chung sau lọc không đủ cho cấp độ đã chọn: có " + source.size() + ", cần ít nhất " + required + " từ hợp lệ.");
         List<Word> pool = new ArrayList<>(source);
@@ -136,11 +140,12 @@ public class VocabularyGenerator {
                     }
                     group = signature(candidateChoices);
                     distractors = signature(candidateChoices.stream().filter(w -> !normalize(w.english()).equals(normalize(word.english()))).toList());
-                    if (candidateChoices.size() == 4 && (optionGroups.contains(group) || distractorGroups.contains(distractors))) continue;
+                    if (requireDistinctChoiceGroups && candidateChoices.size() == 4
+                            && (optionGroups.contains(group) || distractorGroups.contains(distractors))) continue;
                     choices = candidateChoices; break;
                 }
                 if (choices.size() < 2) continue;
-                if (choices.size() == 4) { optionGroups.add(group); distractorGroups.add(distractors); }
+                if (requireDistinctChoiceGroups && choices.size() == 4) { optionGroups.add(group); distractorGroups.add(distractors); }
                 Collections.shuffle(choices);
                 result.add(new Item(type, List.of(word), choices));
                 used.add(normalize(word.english()));

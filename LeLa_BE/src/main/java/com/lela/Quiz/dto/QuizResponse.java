@@ -33,6 +33,8 @@ public class QuizResponse {
     private Boolean shuffleOptions;
     private Integer totalQuestions;
     private Boolean isActive;
+    private String deactivatedReason;
+    private String deactivatedAt;
     private String createdAt;
     private String updatedAt;
     private Long version;

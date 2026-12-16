@@ -18,6 +18,7 @@ import { deckTestsApi } from '../api/deck-tests.api';
 import { quizzesApi } from '../../quiz/api/quizzes.api';
 import { quizAttemptsApi } from '../../quiz/api/quiz-attempts.api';
 import { TimedVocabularyQuiz } from '../../quiz/components/TimedVocabularyQuiz';
+import { timedVocabularyApi } from '../../quiz/api/timed-vocabulary.api';
 import type { TimedQuizView } from '../../quiz/components/useTimedVocabularyQuiz';
 import { useAuth } from '../../../shared/providers/AuthProvider';
 
@@ -70,6 +71,15 @@ export function DeckDetailPage() {
   const queryClient = useQueryClient();
   const [timedView, setTimedView] = useState<TimedQuizView | null>(null);
   const [startingTest, setStartingTest] = useState(false);
+  const [vocabError, setVocabError] = useState('');
+
+  const handleStartDeckVocabulary = async (format: 'VOCAB_CHOICE' | 'VOCAB_MATCH') => {
+    if (!user) { navigate('/login'); return; }
+    setStartingTest(true); setVocabError('');
+    try { setTimedView(await timedVocabularyApi.startForDeck(Number(deckId), format)); }
+    catch (err: any) { setVocabError(err.response?.data?.message || 'Bộ thẻ cần ít nhất 4 từ hợp lệ để bắt đầu.'); }
+    finally { setStartingTest(false); }
+  };
 
   const { data: deckTestStatus, isLoading: isLoadingTestStatus } = useQuery({
     queryKey: ['deck-test-status', deckId],
@@ -301,13 +311,21 @@ export function DeckDetailPage() {
         )}
       </div>
 
-      {quizzes.length > 0 && (
-        <div className="mb-12">
+      <div className="mb-12">
           <div className="mb-8 border-b-[3px] border-[var(--border)] pb-4 flex justify-between items-end">
             <h2 className="text-3xl font-black  text-[#2B1B0E]">Bài kiểm tra & Luyện tập</h2>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-white p-5">
+              <h3 className="text-xl font-bold mb-3">Bài kiểm tra từ vựng của bộ thẻ này</h3>
+              <p className="text-sm text-gray-600 mb-4">Câu hỏi được tạo từ thẻ của bộ hiện tại; bộ cần ít nhất 4 thẻ hợp lệ.</p>
+              <div className="flex flex-wrap gap-3">
+                <Button disabled={startingTest || cards.length < 4} loading={startingTest} onClick={() => void handleStartDeckVocabulary('VOCAB_CHOICE')}>Trắc nghiệm từ vựng</Button>
+                <Button disabled={startingTest || cards.length < 4} loading={startingTest} onClick={() => void handleStartDeckVocabulary('VOCAB_MATCH')}>Ghép cặp từ - định nghĩa</Button>
+              </div>
+              {vocabError && <p role="alert" className="text-red-700 mt-3">{vocabError}</p>}
+            </div>
             {quizzes.map(quiz => {
               const attemptsForQuiz = myAttempts.filter((a: any) => a.quizId === quiz.id && (a.status === 'SUBMITTED' || a.status === 'COMPLETED'));
               let highestScore: number | null = null;
@@ -355,8 +373,7 @@ export function DeckDetailPage() {
               );
             })}
           </div>
-        </div>
-      )}
+      </div>
 
       <div className="mb-8 border-b-[3px] border-[var(--border)] pb-4">
         <h2 className="text-3xl font-black  text-[#2B1B0E]">Danh sách từ vựng</h2>

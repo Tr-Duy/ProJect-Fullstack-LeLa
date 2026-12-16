@@ -55,6 +55,9 @@ springdoc:
 
 app:
   quiz:
+    level-up:
+      required-completed-decks: ${QUIZ_LEVEL_UP_REQUIRED_DECKS:3}
+      required-xp: ${QUIZ_LEVEL_UP_REQUIRED_XP:500}
     vocabulary:
       multiple-choice-enabled: ${QUIZ_MEANING_ENABLED:true}
       matching-enabled: ${QUIZ_MATCHING_ENABLED:true}

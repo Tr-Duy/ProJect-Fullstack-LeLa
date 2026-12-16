@@ -13,6 +13,8 @@ const QUIZ_CATEGORY_MAP: Record<string, string> = {
   PLACEMENT: 'Kiểm tra đầu vào',
   FINAL: 'Kiểm tra kết thúc',
   LEVEL_UP: 'Kiểm tra thăng cấp',
+  FINAL_LEVEL: 'Thi kết thúc trình độ',
+  DECK_TEST: 'Bài thi chủ đề',
 };
 
 export function QuizzesAdminPage() {
@@ -227,7 +229,10 @@ export function QuizzesAdminPage() {
                 return (
                   <tr key={quiz.id} className="hover:bg-gray-50/80 transition-colors">
                     <td className="px-4 py-3 font-sans text-xs text-gray-900 font-semibold">{quiz.quizCode}</td>
-                    <td className="px-4 py-3 text-gray-900 font-medium">{quiz.title}</td>
+                    <td className="px-4 py-3 text-gray-900 font-medium">
+                      {quiz.title}
+                      {quiz.deactivatedReason === 'NO_QUESTIONS' && <div className="mt-1 text-xs font-semibold text-amber-700">Chưa có câu hỏi, đang ẩn với học viên</div>}
+                    </td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-xs px-2.5 py-1 rounded-md bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--border)]">
                         {QUIZ_CATEGORY_MAP[quiz.quizCategory ?? ''] || quiz.quizCategory}

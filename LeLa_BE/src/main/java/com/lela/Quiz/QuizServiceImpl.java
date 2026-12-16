@@ -45,6 +45,9 @@ public class QuizServiceImpl implements QuizService {
     private final ExamTypeRepository examTypeRepository;
     private final ProficiencyLevelRepository proficiencyLevelRepository;
     private final com.lela.QuizAttempt.QuizAttemptRepository quizAttemptRepository;
+    private final com.lela.deckenrollment.DeckEnrollmentRepository deckEnrollmentRepository;
+    private final QuizRoadmapProperties roadmapProperties;
+    private final com.lela.Quiz.decktest.DeckTestService deckTestService;
     private final ModelMapper mapper;
 
     private Long getCurrentUserId() {
@@ -76,6 +79,8 @@ public class QuizServiceImpl implements QuizService {
                 .shuffleOptions(q.getShuffleOptions())
                 .totalQuestions(q.getTotalQuestions() != null ? q.getTotalQuestions() : 0)
                 .isActive(q.getIsActive())
+                .deactivatedReason(q.getDeactivatedReason())
+                .deactivatedAt(q.getDeactivatedAt() == null ? null : q.getDeactivatedAt().toString())
                 .version(q.getVersion())
                 .createdAt(q.getCreatedAt() != null ? q.getCreatedAt().toString() : null)
                 .updatedAt(q.getUpdatedAt() != null ? q.getUpdatedAt().toString() : null)
@@ -90,6 +95,10 @@ public class QuizServiceImpl implements QuizService {
             res.setLevelId(q.getLevel().getId());
         }
         return res;
+    }
+
+    private String passScorePercent(Quiz quiz) {
+        return quiz.getPassScore() == null ? "điểm chuẩn của bài" : quiz.getPassScore().stripTrailingZeros().toPlainString() + "%";
     }
 
     private QuizResponse mapToResponse(Quiz q) {
@@ -120,7 +129,7 @@ public class QuizServiceImpl implements QuizService {
                                     long hours = remSec / 3600;
                                     long mins = (remSec % 3600) / 60;
                                     String remainingTimeStr = hours > 0 ? hours + " giờ " + mins + " phút" : mins + " phút";
-                                    res.setLockReason("Lần làm trước chưa đạt 80%. Có thể thử lại sau " + remainingTimeStr + ".");
+                                    res.setLockReason("Lần làm trước chưa đạt " + passScorePercent(q) + ". Có thể thử lại sau " + remainingTimeStr + ".");
                                     res.setAttemptStatus("LOCKED");
                                 } else {
                                     res.setIsLocked(false);
@@ -215,6 +224,24 @@ public class QuizServiceImpl implements QuizService {
             return Page.empty(pageable);
         }
 
+        long completedDecks = deckEnrollmentRepository.findByUserId(user.getId(), Pageable.unpaged()).getContent().stream()
+                .filter(e -> e.getStatus() == com.lela.deckenrollment.domain.DeckEnrollmentStatus.COMPLETED
+                        || e.getCompletedAt() != null
+                        || (e.getDeck() != null && e.getDeck().getTotalCards() > 0
+                            && e.getMasteredCards() >= e.getDeck().getTotalCards()))
+                .count();
+        boolean prerequisitesMet = completedDecks >= roadmapProperties.getRequiredCompletedDecks()
+                && (user.getXpTotal() == null ? 0 : user.getXpTotal()) >= roadmapProperties.getRequiredXp();
+        if (!prerequisitesMet) {
+            String reason = "Cần hoàn thành " + roadmapProperties.getRequiredCompletedDecks() + " bộ thẻ (đã " + completedDecks
+                    + ") và đạt " + roadmapProperties.getRequiredXp() + " XP (hiện " + (user.getXpTotal() == null ? 0 : user.getXpTotal()) + ").";
+            return new org.springframework.data.domain.PageImpl<>(quizzes.stream().map(q -> {
+                QuizResponse response = mapToSummaryResponse(q);
+                response.setIsLocked(true); response.setAttemptStatus("LOCKED"); response.setLockReason(reason);
+                return response;
+            }).toList(), pageable, quizzes.size());
+        }
+
         boolean anyPassed = false;
         int firstUnattemptedIdx = -1;
         java.time.LocalDateTime lastFailedSubmitTime = null;
@@ -271,12 +298,12 @@ public class QuizServiceImpl implements QuizService {
                 if (i < activeIdx) {
                     res.setIsLocked(true);
                     res.setAttemptStatus("COMPLETED_FAILED");
-                    res.setLockReason("Đã làm - Chưa đạt (Dưới 80%). Không thể làm lại trong chu kỳ này.");
+                    res.setLockReason("Đã làm - Chưa đạt (dưới " + passScorePercent(q) + "). Không thể làm lại trong chu kỳ này.");
                 } else if (i == activeIdx) {
                     if (activeIdx >= quizzes.size()) {
                         res.setIsLocked(true);
                         res.setAttemptStatus("COMPLETED_FAILED");
-                        res.setLockReason("Bạn đã thử cả 10 bài kiểm tra nhưng chưa đạt 80%. Vui lòng ôn tập lại.");
+                        res.setLockReason("Bạn đã thử hết chuỗi bài nhưng chưa đạt " + passScorePercent(q) + ". Vui lòng ôn tập lại.");
                     } else if (activeIdx > 0 && lastSubTime != null) {
                         java.time.LocalDateTime cooldownEnd = lastSubTime.plusHours(24);
                         if (java.time.LocalDateTime.now().isBefore(cooldownEnd)) {
@@ -666,9 +693,16 @@ public class QuizServiceImpl implements QuizService {
                 .findByQuizCategoryAndLevelIdAndIsActiveTrue(QuizCategory.FINAL_LEVEL, current.getId()).stream()
                 .filter(q -> q.getDeletedAt() == null && hasActiveQuestions(q)).map(this::mapToResponse).toList();
         List<QuizResponse> deckTests = quizRepository.findByQuizCategoryAndIsActiveTrueAndDeletedAtIsNull(QuizCategory.DECK_TEST)
-                .stream().filter(q -> q.getDeck() != null && q.getDeck().getDeletedAt() == null
-                        && q.getDeck().getTotalCards() != null && q.getDeck().getTotalCards() > 0)
-                .map(this::mapToResponse).toList();
+                .stream().filter(q -> q.getDeck() != null && q.getDeck().getDeletedAt() == null)
+                .map(q -> {
+                    QuizResponse response = mapToResponse(q);
+                    var status = deckTestService.getDeckTestStatus(q.getDeck().getId());
+                    response.setTotalQuestions(status.getTotalValidCards());
+                    response.setIsLocked(!status.isEligible());
+                    response.setAttemptStatus(status.isEligible() ? "AVAILABLE" : "LOCKED");
+                    response.setLockReason(status.getLockReason());
+                    return response;
+                }).toList();
         return new com.lela.Quiz.dto.QuizRoadmapResponse(current == null ? null : current.getName(),
                 next == null ? null : next.getName(), placement, levelUp, finals, deckTests);
     }

@@ -44,6 +44,8 @@ class QuizServiceAnswerVisibilityTest {
     @Mock private ExamTypeRepository examTypeRepository;
     @Mock private ProficiencyLevelRepository proficiencyLevelRepository;
     @Mock private QuizAttemptRepository quizAttemptRepository;
+    @Mock private com.lela.deckenrollment.DeckEnrollmentRepository deckEnrollmentRepository;
+    @Mock private com.lela.Quiz.decktest.DeckTestService deckTestService;
     @Mock private ModelMapper mapper;
 
     private MockMvc mockMvc;
@@ -52,7 +54,7 @@ class QuizServiceAnswerVisibilityTest {
     void setUp() {
         QuizServiceImpl quizService = new QuizServiceImpl(
                 quizRepository, deckRepository, usersRepository, examTypeRepository,
-                proficiencyLevelRepository, quizAttemptRepository, mapper
+                proficiencyLevelRepository, quizAttemptRepository, deckEnrollmentRepository, new QuizRoadmapProperties(), deckTestService, mapper
         );
         mockMvc = MockMvcBuilders.standaloneSetup(new QuizController(quizService))
                 .setControllerAdvice(new GlobalException())
