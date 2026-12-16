@@ -1,6 +1,7 @@
 package com.lela.Quiz.dto;
 
 import com.lela.Quiz.domain.QuizType;
+import com.lela.Quiz.domain.QuizFormat;
 import com.lela.QuizQuestion.dto.QuizQuestionRequest;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -32,6 +33,9 @@ public class QuizRequest {
 
     @Builder.Default
     private QuizType quizType = QuizType.MULTIPLE_CHOICE;
+
+    @Builder.Default
+    private QuizFormat format = QuizFormat.STANDARD;
 
     @Builder.Default
     private com.lela.Quiz.domain.QuizCategory quizCategory = com.lela.Quiz.domain.QuizCategory.NORMAL;

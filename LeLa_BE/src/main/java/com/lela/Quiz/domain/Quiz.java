@@ -52,6 +52,13 @@ public class Quiz extends AuditableEntity {
     private QuizCategory quizCategory = QuizCategory.NORMAL; // Phân loại quiz (NORMAL, PLACEMENT, FINAL).
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "format", nullable = false, length = 30)
+    private QuizFormat format = QuizFormat.STANDARD;
+
+    @Column(name = "is_system_generated", nullable = false)
+    private Boolean systemGenerated = false;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "difficulty", length = 20)
     private QuizDifficulty difficulty; // EASY, MEDIUM, HARD
 

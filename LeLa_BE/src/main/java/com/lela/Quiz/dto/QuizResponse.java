@@ -2,6 +2,7 @@ package com.lela.Quiz.dto;
 
 
 import com.lela.Quiz.domain.QuizType;
+import com.lela.Quiz.domain.QuizFormat;
 import com.lela.QuizQuestion.dto.QuizQuestionResponse;
 import lombok.*;
 import java.util.List;
@@ -20,6 +21,8 @@ public class QuizResponse {
     private String description;
     private QuizType quizType;
     private com.lela.Quiz.domain.QuizCategory quizCategory;
+    private QuizFormat format;
+    private Boolean systemGenerated;
     private com.lela.Quiz.domain.QuizDifficulty difficulty;
     private java.math.BigDecimal passScore;
     private Long examTypeId;

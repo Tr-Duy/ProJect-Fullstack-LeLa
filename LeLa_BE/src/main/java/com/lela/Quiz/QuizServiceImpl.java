@@ -2,6 +2,7 @@ package com.lela.Quiz;
 
 import com.lela.Quiz.domain.Quiz;
 import com.lela.Quiz.domain.QuizCategory;
+import com.lela.Quiz.domain.QuizFormat;
 import com.lela.Quiz.dto.QuizRequest;
 import com.lela.Quiz.dto.QuizResponse;
 import com.lela.QuizQuestion.domain.QuizQuestion;
@@ -65,6 +66,8 @@ public class QuizServiceImpl implements QuizService {
                 .description(q.getDescription())
                 .quizType(q.getQuizType())
                 .quizCategory(q.getQuizCategory())
+                .format(q.getFormat())
+                .systemGenerated(q.getSystemGenerated())
                 .difficulty(q.getDifficulty())
                 .passScore(q.getPassScore())
                 .timeLimitSeconds(q.getTimeLimitSeconds())
@@ -365,6 +368,7 @@ public class QuizServiceImpl implements QuizService {
     public QuizResponse create(QuizRequest req) {
         Quiz quiz = mapper.map(req, Quiz.class);
         validateAndSetQuizCategory(quiz, req);
+        validateQuizPayload(quiz, req);
 
         Long currentUserId = getCurrentUserId();
         Users createdBy = usersRepository.findById(currentUserId)
@@ -395,6 +399,7 @@ public class QuizServiceImpl implements QuizService {
         existing.setTitle(req.getTitle());
         existing.setDescription(req.getDescription());
         existing.setQuizType(req.getQuizType());
+        existing.setFormat(req.getFormat() != null ? req.getFormat() : com.lela.Quiz.domain.QuizFormat.STANDARD);
         existing.setQuizCategory(req.getQuizCategory() != null ? req.getQuizCategory() : QuizCategory.NORMAL);
         existing.setDifficulty(req.getDifficulty());
         existing.setTimeLimitSeconds(req.getTimeLimitSeconds());
@@ -405,6 +410,7 @@ public class QuizServiceImpl implements QuizService {
         existing.setIsActive(req.getIsActive());
 
         validateAndSetQuizCategory(existing, req);
+        validateQuizPayload(existing, req);
 
         Long currentUserId = getCurrentUserId();
         Users updatedBy = usersRepository.findById(currentUserId)
@@ -449,6 +455,26 @@ public class QuizServiceImpl implements QuizService {
             quiz.setLevel(resolveLevelForQuiz(req.getLevelId(), quiz.getExamType()));
         } else if (category == QuizCategory.PLACEMENT && req.getLevelId() != null) {
             quiz.setLevel(resolveLevelForQuiz(req.getLevelId(), quiz.getExamType()));
+        } else if (category == QuizCategory.FINAL_LEVEL) {
+            if (req.getLevelId() == null) throw new IllegalArgumentException("Bài thi cuối cấp phải được gán trình độ.");
+            quiz.setLevel(resolveLevelForQuiz(req.getLevelId(), quiz.getExamType()));
+        } else if (category == QuizCategory.DECK_TEST) {
+            if (req.getDeckId() == null) throw new IllegalArgumentException("Bài thi bộ thẻ phải chọn bộ thẻ.");
+            quiz.setDeck(deckRepository.findById(req.getDeckId()).orElseThrow(() -> new NotFoundExeception("Deck not found: " + req.getDeckId())));
+        }
+    }
+
+    private void validateQuizPayload(Quiz quiz, QuizRequest req) {
+        QuizCategory category = quiz.getQuizCategory();
+        if (category == QuizCategory.NORMAL || category == QuizCategory.DECK_TEST) {
+            if (quiz.getDeck() == null) throw new IllegalArgumentException("Quiz dạng bộ thẻ bắt buộc có deck_id.");
+        } else if (category == QuizCategory.PLACEMENT || category == QuizCategory.LEVEL_UP
+                || category == QuizCategory.FINAL || category == QuizCategory.FINAL_LEVEL) {
+            if (quiz.getLevel() == null) throw new IllegalArgumentException("Quiz dạng đánh giá trình độ bắt buộc có level_id.");
+        }
+        if (Boolean.TRUE.equals(quiz.getIsActive()) && quiz.getFormat() == QuizFormat.STANDARD
+                && (req.getQuestions() == null || req.getQuestions().isEmpty())) {
+            throw new IllegalArgumentException("Không thể bật quiz Chuẩn chưa có câu hỏi.");
         }
     }
 
