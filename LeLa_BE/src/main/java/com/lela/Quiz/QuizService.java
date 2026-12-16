@@ -24,4 +24,5 @@ public interface QuizService {
     List<QuizResponse> findByDeckId(Long deckId);
 
     List<QuizResponse> searchQuizzes(com.lela.Quiz.domain.QuizCategory category, Long examTypeId, Long levelId);
+    com.lela.Quiz.dto.QuizRoadmapResponse roadmap();
 }

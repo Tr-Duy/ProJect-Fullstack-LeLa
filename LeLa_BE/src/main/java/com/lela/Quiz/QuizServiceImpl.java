@@ -169,7 +169,7 @@ public class QuizServiceImpl implements QuizService {
                             ? quizRepository.findByQuizCategoryAndLevelIdAndIsActiveTrue(QuizCategory.LEVEL_UP, targetLvlId)
                             : quizRepository.findByQuizCategoryAndIsActiveTrue(QuizCategory.LEVEL_UP);
                     if (levelUpQuizzes.isEmpty() && targetLvlId != null) {
-                        levelUpQuizzes = quizRepository.findByQuizCategoryAndIsActiveTrue(QuizCategory.LEVEL_UP);
+                        levelUpQuizzes = List.of();
                     }
                     List<Quiz> sortedQuizzes = new ArrayList<>(levelUpQuizzes);
                     sortedQuizzes.sort((a, b) -> (a.getQuizCode() != null ? a.getQuizCode() : "")
@@ -623,7 +623,7 @@ public class QuizServiceImpl implements QuizService {
                         ? quizRepository.findByQuizCategoryAndLevelIdAndIsActiveTrue(QuizCategory.LEVEL_UP, targetLvlId)
                         : quizRepository.findByQuizCategoryAndIsActiveTrue(QuizCategory.LEVEL_UP);
                 if (levelUpQuizzes.isEmpty() && targetLvlId != null) {
-                    levelUpQuizzes = quizRepository.findByQuizCategoryAndIsActiveTrue(QuizCategory.LEVEL_UP);
+                    levelUpQuizzes = List.of();
                 }
                 List<Quiz> sortedQuizzes = new ArrayList<>(levelUpQuizzes);
                 sortedQuizzes.sort((a, b) -> (a.getQuizCode() != null ? a.getQuizCode() : "")
@@ -651,6 +651,30 @@ public class QuizServiceImpl implements QuizService {
         }
 
         return quizRepository.findAll().stream().map(this::mapToResponse).toList();
+    }
+
+    @Override
+    public com.lela.Quiz.dto.QuizRoadmapResponse roadmap() {
+        Users user = getCurrentUserOrNull();
+        ProficiencyLevel current = user == null ? null : user.getCurrentLevel();
+        ProficiencyLevel next = current == null ? null : resolveNextLearnerLevel(user);
+        List<QuizResponse> placement = quizRepository.findByQuizCategoryAndIsActiveTrueAndDeletedAtIsNull(QuizCategory.PLACEMENT)
+                .stream().filter(this::hasActiveQuestions).map(this::mapToResponse).toList();
+        List<QuizResponse> levelUp = next == null ? List.of() : searchQuizzes(QuizCategory.LEVEL_UP, null, next.getId())
+                .stream().filter(r -> r.getTotalQuestions() != null && r.getTotalQuestions() > 0).toList();
+        List<QuizResponse> finals = current == null ? List.of() : quizRepository
+                .findByQuizCategoryAndLevelIdAndIsActiveTrue(QuizCategory.FINAL_LEVEL, current.getId()).stream()
+                .filter(q -> q.getDeletedAt() == null && hasActiveQuestions(q)).map(this::mapToResponse).toList();
+        List<QuizResponse> deckTests = quizRepository.findByQuizCategoryAndIsActiveTrueAndDeletedAtIsNull(QuizCategory.DECK_TEST)
+                .stream().filter(q -> q.getDeck() != null && q.getDeck().getDeletedAt() == null
+                        && q.getDeck().getTotalCards() != null && q.getDeck().getTotalCards() > 0)
+                .map(this::mapToResponse).toList();
+        return new com.lela.Quiz.dto.QuizRoadmapResponse(current == null ? null : current.getName(),
+                next == null ? null : next.getName(), placement, levelUp, finals, deckTests);
+    }
+
+    private boolean hasActiveQuestions(Quiz quiz) {
+        return quiz.getQuestions() != null && quiz.getQuestions().stream().anyMatch(q -> Boolean.TRUE.equals(q.getIsActive()));
     }
 
     private int getLevelRank(ProficiencyLevel level, List<ProficiencyLevel> allLevels) {

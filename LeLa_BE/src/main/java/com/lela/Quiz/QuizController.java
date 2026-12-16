@@ -18,6 +18,11 @@ import org.springframework.data.domain.Pageable;
 public class QuizController {
     private final QuizService quizService;
 
+    @GetMapping("/roadmap")
+    public ResponseEntity<ApiResponse<com.lela.Quiz.dto.QuizRoadmapResponse>> roadmap() {
+        return ResponseEntity.ok(ApiResponse.success(quizService.roadmap()));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<Page<QuizResponse>>> findAll(
             Pageable pageable,

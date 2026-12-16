@@ -17,6 +17,7 @@ public interface QuizRepository extends JpaRepository<Quiz, Long> {
     List<Quiz> findByQuizCategoryAndExamTypeIdAndIsActiveTrue(QuizCategory category, Long examTypeId);
     List<Quiz> findByQuizCategoryAndLevelIdAndIsActiveTrue(QuizCategory category, Long levelId);
     List<Quiz> findByQuizCategoryAndIsActiveTrue(QuizCategory category);
+    List<Quiz> findByQuizCategoryAndIsActiveTrueAndDeletedAtIsNull(QuizCategory category);
     Page<Quiz> findByQuizCategory(QuizCategory category, Pageable pageable);
     Page<Quiz> findByQuizCategoryAndExamTypeId(QuizCategory category, Long examTypeId, Pageable pageable);
     Page<Quiz> findByQuizCategoryAndLevelId(QuizCategory category, Long levelId, Pageable pageable);
