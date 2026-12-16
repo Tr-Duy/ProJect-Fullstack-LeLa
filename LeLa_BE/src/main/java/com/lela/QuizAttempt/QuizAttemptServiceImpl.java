@@ -126,6 +126,27 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
     }
 
     @Override
+    public Page<QuizAttemptReponse> findMyAttempts(Pageable pageable,
+            com.lela.Quiz.domain.QuizCategory category, com.lela.Quiz.domain.QuizType quizType,
+            com.lela.Quiz.domain.QuizFormat format, Long deckId, String result,
+            java.time.LocalDate from, java.time.LocalDate to) {
+        if (result != null && !java.util.Set.of("PASSED", "FAILED", "IN_PROGRESS").contains(result.toUpperCase(java.util.Locale.ROOT)))
+            throw new IllegalArgumentException("result phải là PASSED, FAILED hoặc IN_PROGRESS");
+        if (from != null && to != null && to.isBefore(from)) throw new IllegalArgumentException("to không được trước from");
+        Long userId = getCurrentUserId();
+        var page = quizAttemptRepository.searchMyAttempts(userId, category, quizType, format, deckId,
+                result == null ? null : result.toUpperCase(java.util.Locale.ROOT),
+                from == null ? null : from.atStartOfDay(), to == null ? null : to.plusDays(1).atStartOfDay(), pageable);
+        return page.map(a -> {
+            QuizAttemptReponse response = mapper.map(a, QuizAttemptReponse.class);
+            response.setUserId(userId); response.setQuizId(a.getQuiz().getId());
+            response.setQuizTitle(a.getQuiz().getTitle()); response.setQuizCategory(a.getQuiz().getQuizCategory());
+            response.setMaxScore(determineAttemptMaxScore(a));
+            return response;
+        });
+    }
+
+    @Override
     public QuizAttemptReponse findById(Long id) {
         return quizAttemptRepository.findById(id)
                 .map(c -> {
@@ -437,6 +458,16 @@ public class QuizAttemptServiceImpl implements QuizAttemptService {
 
         assertAttemptAccess(attempt, "You are not authorized to view this attempt.");
 
+        return buildDetailResponse(attempt);
+    }
+
+    @Override
+    public QuizAttemptDetailResponse getAttemptReviewByPublicId(String publicId) {
+        Long userId = getCurrentUserId();
+        QuizAttempt attempt = quizAttemptRepository.findByPublicIdAndUserId(publicId, userId)
+                .filter(a -> a.getSubmittedAt() != null
+                        && a.getStatus() == com.lela.QuizAttemptQuestion.domain.QuizAttemptStatus.SUBMITTED)
+                .orElseThrow(() -> new NotFoundExeception("Quiz attempt review not found"));
         return buildDetailResponse(attempt);
     }
 

@@ -32,7 +32,9 @@ export function QuizAttemptResultPage() {
 
   const { data: attemptRes, isLoading, isError } = useQuery({
     queryKey: ['attemptDetail', publicId],
-    queryFn: () => quizAttemptsApi.getAttemptDetail(publicId!),
+    queryFn: () => locationState?.review
+      ? quizAttemptsApi.getAttemptReview(publicId!)
+      : quizAttemptsApi.getAttemptDetail(publicId!),
     enabled: !!publicId,
     retry: false,
   });

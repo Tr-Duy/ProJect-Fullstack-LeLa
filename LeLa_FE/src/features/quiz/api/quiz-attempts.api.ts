@@ -32,5 +32,9 @@ export const quizAttemptsApi = {
   getAttemptDetail: async (publicId: string): Promise<ApiResponse<any>> => {
     const res = await apiClient.get<ApiResponse<any>>(`/quiz-attempts/${publicId}/detail`);
     return res.data;
-  }
+  },
+  getAttemptReview: async (publicId: string): Promise<ApiResponse<any>> => {
+    const res = await apiClient.get<ApiResponse<any>>(`/quiz-attempts/${publicId}/review`);
+    return res.data;
+  },
 };

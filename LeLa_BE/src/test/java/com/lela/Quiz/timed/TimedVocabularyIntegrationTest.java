@@ -74,6 +74,22 @@ class TimedVocabularyIntegrationTest {
         assertTrue(matching.right().stream().allMatch(c -> allowed.contains(c.getText())));
     }
 
+    @Test void filteredHistoryAndReviewOnlyExposeSubmittedOwnedAttempts() {
+        var view = engine.start("MULTIPLE_CHOICE_MEANING");
+        assertThrows(com.lela.common.exception.NotFoundExeception.class,
+                () -> service.getAttemptReviewByPublicId(view.publicId()));
+        var question = session(view.attemptId()).getScreens().getFirst();
+        engine.event(view.attemptId(), event(view, "ANSWER", question.getSolution().get("answer"), null));
+        finish(view.attemptId(), false, List.of());
+        var history = service.findMyAttempts(PageRequest.of(0, 10), null, null, null, null, null, null, null);
+        assertTrue(history.getContent().stream().anyMatch(a -> a.getPublicId().equals(view.publicId())));
+        var review = service.getAttemptReviewByPublicId(view.publicId());
+        assertEquals(view.publicId(), review.getPublicId());
+        assertTrue(review.getQuestions().getFirst().getOptions().stream().anyMatch(o -> Boolean.TRUE.equals(o.getIsCorrect())));
+        assertThrows(com.lela.common.exception.NotFoundExeception.class,
+                () -> service.getAttemptReviewByPublicId("00000000-0000-0000-0000-000000000000"));
+    }
+
     @Test void meaningExitKeepsConfirmedAnswerInExistingResultHistoryAndDuplicateSubmit() {
         var view = engine.start("MULTIPLE_CHOICE_MEANING");
         assertEquals(4, view.left().size()); assertTrue(view.solution().isEmpty());

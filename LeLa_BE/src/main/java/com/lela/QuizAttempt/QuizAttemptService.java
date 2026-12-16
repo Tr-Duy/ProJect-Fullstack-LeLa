@@ -15,6 +15,10 @@ public interface QuizAttemptService {
     
     Page<QuizAttemptReponse> findMyAttempts(Pageable pageable);
 
+    Page<QuizAttemptReponse> findMyAttempts(Pageable pageable, com.lela.Quiz.domain.QuizCategory category,
+            com.lela.Quiz.domain.QuizType quizType, com.lela.Quiz.domain.QuizFormat format,
+            Long deckId, String result, java.time.LocalDate from, java.time.LocalDate to);
+
     QuizAttemptReponse findById(Long id);
 
     @Transactional
@@ -27,6 +31,8 @@ public interface QuizAttemptService {
     void delete(Long id);
 
     QuizAttemptDetailResponse getAttemptDetailByPublicId(String publicId);
+
+    QuizAttemptDetailResponse getAttemptReviewByPublicId(String publicId);
 
     @Transactional
     QuizAttemptDetailResponse startAttempt(Long quizId);

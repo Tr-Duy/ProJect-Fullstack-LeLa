@@ -16,6 +16,26 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     
     java.util.Optional<QuizAttempt> findByPublicId(String publicId);
 
+    java.util.Optional<QuizAttempt> findByPublicIdAndUserId(String publicId, Long userId);
+
+    @Query(value = "SELECT a FROM QuizAttempt a JOIN FETCH a.quiz q WHERE a.user.id=:userId " +
+            "AND (:category IS NULL OR q.quizCategory=:category) AND (:quizType IS NULL OR q.quizType=:quizType) " +
+            "AND (:format IS NULL OR q.format=:format) AND (:deckId IS NULL OR q.deck.id=:deckId) " +
+            "AND (:result IS NULL OR (:result='PASSED' AND a.passed=true) OR (:result='FAILED' AND a.passed=false) " +
+            "OR (:result='IN_PROGRESS' AND a.status='IN_PROGRESS')) " +
+            "AND (:fromDate IS NULL OR a.startedAt>=:fromDate) AND (:toDate IS NULL OR a.startedAt<:toDate)",
+            countQuery = "SELECT COUNT(a) FROM QuizAttempt a JOIN a.quiz q WHERE a.user.id=:userId " +
+            "AND (:category IS NULL OR q.quizCategory=:category) AND (:quizType IS NULL OR q.quizType=:quizType) " +
+            "AND (:format IS NULL OR q.format=:format) AND (:deckId IS NULL OR q.deck.id=:deckId) " +
+            "AND (:result IS NULL OR (:result='PASSED' AND a.passed=true) OR (:result='FAILED' AND a.passed=false) " +
+            "OR (:result='IN_PROGRESS' AND a.status='IN_PROGRESS')) " +
+            "AND (:fromDate IS NULL OR a.startedAt>=:fromDate) AND (:toDate IS NULL OR a.startedAt<:toDate)")
+    Page<QuizAttempt> searchMyAttempts(@Param("userId") Long userId, @Param("category") QuizCategory category,
+            @Param("quizType") com.lela.Quiz.domain.QuizType quizType,
+            @Param("format") com.lela.Quiz.domain.QuizFormat format, @Param("deckId") Long deckId,
+            @Param("result") String result, @Param("fromDate") java.time.LocalDateTime fromDate,
+            @Param("toDate") java.time.LocalDateTime toDate, Pageable pageable);
+
     @Query("SELECT COALESCE(MAX(a.attemptNumber), 0) FROM QuizAttempt a WHERE a.user.id = :userId AND a.quiz.id = :quizId")
     Integer findMaxAttemptNumber(@Param("userId") Long userId, @Param("quizId") Long quizId);
 

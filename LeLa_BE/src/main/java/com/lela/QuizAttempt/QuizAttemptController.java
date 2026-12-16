@@ -56,14 +56,25 @@ public class QuizAttemptController {
 
     @GetMapping("/my")
     @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN')")
-    public ResponseEntity<ApiResponse<Page<QuizAttemptReponse>>> getMyAttempts(Pageable pageable) {
-        return ResponseEntity.ok(ApiResponse.success(quizAttemptService.findMyAttempts(pageable)));
+    public ResponseEntity<ApiResponse<Page<QuizAttemptReponse>>> getMyAttempts(Pageable pageable,
+            @RequestParam(required=false) com.lela.Quiz.domain.QuizCategory category,
+            @RequestParam(required=false) com.lela.Quiz.domain.QuizType quizType,
+            @RequestParam(required=false) com.lela.Quiz.domain.QuizFormat format,
+            @RequestParam(required=false) Long deckId, @RequestParam(required=false) String result,
+            @RequestParam(required=false) java.time.LocalDate from, @RequestParam(required=false) java.time.LocalDate to) {
+        return ResponseEntity.ok(ApiResponse.success(quizAttemptService.findMyAttempts(pageable, category, quizType, format, deckId, result, from, to)));
     }
 
     @GetMapping("/{publicId}/detail")
     @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN')")
     public ResponseEntity<ApiResponse<QuizAttemptDetailResponse>> getAttemptDetail(@PathVariable String publicId) {
         return ResponseEntity.ok(ApiResponse.success(quizAttemptService.getAttemptDetailByPublicId(publicId)));
+    }
+
+    @GetMapping("/{publicId}/review")
+    @PreAuthorize("hasAnyRole('LEARNER', 'ADMIN')")
+    public ResponseEntity<ApiResponse<QuizAttemptDetailResponse>> getAttemptReview(@PathVariable String publicId) {
+        return ResponseEntity.ok(ApiResponse.success(quizAttemptService.getAttemptReviewByPublicId(publicId)));
     }
 
     @PostMapping("/start/{quizId}")

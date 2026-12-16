@@ -1,14 +1,16 @@
-import { Button, Skeleton, Table, Tag } from 'antd';
+import { Button, DatePicker, Select, Skeleton, Table, Tag } from 'antd';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { quizAttemptsApi } from '../api/quiz-attempts.api';
 
 export function MyQuizAttemptsPage() {
   const navigate = useNavigate();
+  const [filters, setFilters] = useState<Record<string, string | undefined>>({});
 
   const { data, isLoading } = useQuery({
-    queryKey: ['my-quiz-attempts'],
-    queryFn: () => quizAttemptsApi.getMyAttempts({ size: 50 }),
+    queryKey: ['my-quiz-attempts', filters],
+    queryFn: () => quizAttemptsApi.getMyAttempts({ size: 50, ...filters }),
   });
 
   const columns = [
@@ -72,6 +74,7 @@ export function MyQuizAttemptsPage() {
           onClick={() => navigate(`/quiz-attempts/${record.publicId}/result`, {
             state: {
               quizId: record.quizId,
+              review: true,
             },
           })}
         >
@@ -94,6 +97,12 @@ export function MyQuizAttemptsPage() {
       </div>
 
       <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-md border-4 border-[var(--border)]">
+        <div className="mb-5 flex flex-wrap gap-3">
+          <Select allowClear placeholder="Loại bài" className="min-w-44" options={['PLACEMENT','LEVEL_UP','FINAL','DAILY'].map(value => ({ value, label: value }))} onChange={value => setFilters(current => ({ ...current, category: value }))} />
+          <Select allowClear placeholder="Kết quả" className="min-w-36" options={[{value:'PASSED',label:'Đạt'},{value:'FAILED',label:'Chưa đạt'},{value:'IN_PROGRESS',label:'Đang làm'}]} onChange={value => setFilters(current => ({ ...current, result: value }))} />
+          <DatePicker placeholder="Từ ngày" onChange={value => setFilters(current => ({ ...current, from: value?.format('YYYY-MM-DD') }))} />
+          <DatePicker placeholder="Đến ngày" onChange={value => setFilters(current => ({ ...current, to: value?.format('YYYY-MM-DD') }))} />
+        </div>
         {isLoading ? (
           <Skeleton active />
         ) : (
