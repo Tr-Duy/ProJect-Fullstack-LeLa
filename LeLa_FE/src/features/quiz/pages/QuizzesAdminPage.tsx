@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Edit2, Trash2, Upload, Search, Filter } from 'lucide-react';
 import { quizzesApi } from '../api/quizzes.api';
@@ -9,12 +9,12 @@ import { message, Modal as AntdModal } from 'antd';
 import { Button } from '../../../shared/components/ui/Button';
 
 const QUIZ_CATEGORY_MAP: Record<string, string> = {
-  NORMAL: 'Thông thường',
-  PLACEMENT: 'Kiểm tra đầu vào',
-  FINAL: 'Kiểm tra kết thúc',
-  LEVEL_UP: 'Kiểm tra thăng cấp',
-  FINAL_LEVEL: 'Thi kết thúc trình độ',
-  DECK_TEST: 'Bài thi chủ đề',
+  NORMAL: 'ThĂ´ng thÆ°á»ng',
+  PLACEMENT: 'Kiá»ƒm tra Ä‘áº§u vĂ o',
+  FINAL: 'Kiá»ƒm tra káº¿t thĂºc',
+  LEVEL_UP: 'Kiá»ƒm tra thÄƒng cáº¥p',
+  FINAL_LEVEL: 'Thi káº¿t thĂºc trĂ¬nh Ä‘á»™',
+  DECK_TEST: 'BĂ i thi chá»§ Ä‘á»',
 };
 
 export function QuizzesAdminPage() {
@@ -61,19 +61,19 @@ export function QuizzesAdminPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => quizzesApi.delete(id),
     onSuccess: () => {
-      message.success('Xóa bài kiểm tra thành công');
+      message.success('XĂ³a bĂ i kiá»ƒm tra thĂ nh cĂ´ng');
       queryClient.invalidateQueries({ queryKey: ['admin-quizzes'] });
     },
-    onError: (err: any) => message.error(err.response?.data?.message || 'Có lỗi xảy ra'),
+    onError: (err: any) => message.error(err.response?.data?.message || 'CĂ³ lá»—i xáº£y ra'),
   });
 
   const saveMutation = useMutation({
     mutationFn: (values: any) => quizzesApi.create(values),
     onSuccess: () => {
-      message.success('Import JSON bài kiểm tra thành công');
+      message.success('Import JSON bĂ i kiá»ƒm tra thĂ nh cĂ´ng');
       queryClient.invalidateQueries({ queryKey: ['admin-quizzes'] });
     },
-    onError: (err: any) => message.error(err.response?.data?.message || 'Có lỗi xảy ra khi import'),
+    onError: (err: any) => message.error(err.response?.data?.message || 'CĂ³ lá»—i xáº£y ra khi import'),
   });
 
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -86,7 +86,7 @@ export function QuizzesAdminPage() {
         const json = JSON.parse(e.target?.result as string);
         saveMutation.mutate(json);
       } catch (err) {
-        message.error('File JSON không hợp lệ');
+        message.error('File JSON khĂ´ng há»£p lá»‡');
       }
     };
     reader.readAsText(file);
@@ -97,9 +97,9 @@ export function QuizzesAdminPage() {
     <div className="max-w-7xl">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Quản Lý Bài Kiểm Tra (Quizzes)</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Quáº£n LĂ½ BĂ i Kiá»ƒm Tra (Quizzes)</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Tổng số: <span className="font-bold text-gray-800">{totalElements}</span> bài kiểm tra trong hệ thống
+            Tá»•ng sá»‘: <span className="font-bold text-gray-800">{totalElements}</span> bĂ i kiá»ƒm tra trong há»‡ thá»‘ng
           </p>
         </div>
         <div className="flex gap-2">
@@ -118,7 +118,7 @@ export function QuizzesAdminPage() {
           </div>
           <Button onClick={() => navigate('/admin/quizzes/new')}>
             <Plus className="w-4 h-4 mr-2" />
-            Thêm bài kiểm tra
+            ThĂªm bĂ i kiá»ƒm tra
           </Button>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function QuizzesAdminPage() {
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            placeholder="Tìm kiếm theo mã quiz, tiêu đề..."
+            placeholder="TĂ¬m kiáº¿m theo mĂ£ quiz, tiĂªu Ä‘á»..."
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -143,7 +143,7 @@ export function QuizzesAdminPage() {
         {/* LEVEL FILTER */}
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-500" />
-          <span className="text-sm font-medium text-gray-700">Trình độ:</span>
+          <span className="text-sm font-medium text-gray-700">TrĂ¬nh Ä‘á»™:</span>
           <select
             value={selectedLevelId}
             onChange={(e) => {
@@ -152,7 +152,7 @@ export function QuizzesAdminPage() {
             }}
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand)] font-medium"
           >
-            <option value="ALL">Tất cả Trình độ (Levels)</option>
+            <option value="ALL">Táº¥t cáº£ TrĂ¬nh Ä‘á»™ (Levels)</option>
             {levelsData?.map((lvl: any) => (
               <option key={lvl.id} value={lvl.id}>
                 {lvl.name}
@@ -163,7 +163,7 @@ export function QuizzesAdminPage() {
 
         {/* DIFFICULTY FILTER */}
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-700">Độ khó:</span>
+          <span className="text-sm font-medium text-gray-700">Äá»™ khĂ³:</span>
           <select
             value={selectedDifficulty}
             onChange={(e) => {
@@ -172,16 +172,16 @@ export function QuizzesAdminPage() {
             }}
             className="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--brand)] font-medium"
           >
-            <option value="ALL">Tất cả Mức độ</option>
-            <option value="EASY">🟢 DỄ (5 câu)</option>
-            <option value="MEDIUM">🟡 VỪA (10 câu)</option>
-            <option value="HARD">🔴 KHÓ (15 câu)</option>
+            <option value="ALL">Táº¥t cáº£ Má»©c Ä‘á»™</option>
+            <option value="EASY">đŸŸ¢ Dá»„ (5 cĂ¢u)</option>
+            <option value="MEDIUM">đŸŸ¡ Vá»ªA (10 cĂ¢u)</option>
+            <option value="HARD">đŸ”´ KHĂ“ (15 cĂ¢u)</option>
           </select>
         </div>
 
         {/* PAGE SIZE */}
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-700">Hiển thị:</span>
+          <span className="text-sm font-medium text-gray-700">Hiá»ƒn thá»‹:</span>
           <select
             value={pageSize}
             onChange={(e) => {
@@ -203,23 +203,23 @@ export function QuizzesAdminPage() {
           <table className="w-full text-sm text-left">
             <thead className="bg-gray-50 text-gray-700 font-semibold border-b border-gray-200">
               <tr>
-                <th className="px-4 py-3.5">Mã Quiz</th>
-                <th className="px-4 py-3.5">Tiêu đề</th>
-                <th className="px-4 py-3.5">Phân loại</th>
-                <th className="px-4 py-3.5">Mức độ</th>
-                <th className="px-4 py-3.5">Số câu</th>
-                <th className="px-4 py-3.5">Đạt</th>
-                <th className="px-4 py-3.5">Trình độ (Level)</th>
-                <th className="px-4 py-3.5">Bộ thẻ (Deck)</th>
-                <th className="px-4 py-3.5">Trạng thái</th>
-                <th className="px-4 py-3.5 text-right">Hành động</th>
+                <th className="px-4 py-3.5">MĂ£ Quiz</th>
+                <th className="px-4 py-3.5">TiĂªu Ä‘á»</th>
+                <th className="px-4 py-3.5">PhĂ¢n loáº¡i</th>
+                <th className="px-4 py-3.5">Má»©c Ä‘á»™</th>
+                <th className="px-4 py-3.5">Sá»‘ cĂ¢u</th>
+                <th className="px-4 py-3.5">Äáº¡t</th>
+                <th className="px-4 py-3.5">TrĂ¬nh Ä‘á»™ (Level)</th>
+                <th className="px-4 py-3.5">Bá»™ tháº» (Deck)</th>
+                <th className="px-4 py-3.5">Tráº¡ng thĂ¡i</th>
+                <th className="px-4 py-3.5 text-right">HĂ nh Ä‘á»™ng</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {isLoading ? (
-                <tr><td colSpan={10} className="px-4 py-12 text-center text-gray-500 font-medium">Đang tải dữ liệu bài kiểm tra...</td></tr>
+                <tr><td colSpan={10} className="px-4 py-12 text-center text-gray-500 font-medium">Äang táº£i dá»¯ liá»‡u bĂ i kiá»ƒm tra...</td></tr>
               ) : pageData?.content?.length === 0 ? (
-                <tr><td colSpan={10} className="px-4 py-12 text-center text-gray-500 font-medium">Không tìm thấy bài kiểm tra nào phù hợp với bộ lọc.</td></tr>
+                <tr><td colSpan={10} className="px-4 py-12 text-center text-gray-500 font-medium">KhĂ´ng tĂ¬m tháº¥y bĂ i kiá»ƒm tra nĂ o phĂ¹ há»£p vá»›i bá»™ lá»c.</td></tr>
               ) : pageData?.content?.map((quiz) => {
                 const levelObj = levelsData?.find((l: any) => l.id === quiz.levelId);
                 const isEasy = quiz.difficulty === 'EASY' || quiz.quizCode?.includes('EASY') || quiz.quizCode?.includes('QUICK');
@@ -231,7 +231,7 @@ export function QuizzesAdminPage() {
                     <td className="px-4 py-3 font-sans text-xs text-gray-900 font-semibold">{quiz.quizCode}</td>
                     <td className="px-4 py-3 text-gray-900 font-medium">
                       {quiz.title}
-                      {quiz.deactivatedReason === 'NO_QUESTIONS' && <div className="mt-1 text-xs font-semibold text-amber-700">Chưa có câu hỏi, đang ẩn với học viên</div>}
+                      {quiz.deactivatedReason === 'NO_QUESTIONS' && <div className="mt-1 text-xs font-semibold text-amber-700">ChÆ°a cĂ³ cĂ¢u há»i, Ä‘ang áº©n vá»›i há»c viĂªn</div>}
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-xs px-2.5 py-1 rounded-md bg-[var(--brand-50)] text-[var(--brand-700)] border border-[var(--border)]">
@@ -239,12 +239,12 @@ export function QuizzesAdminPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {isEasy && <span className="font-bold text-xs px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">🟢 DỄ</span>}
-                      {isMedium && <span className="font-bold text-xs px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 border border-amber-300">🟡 VỪA</span>}
-                      {isHard && <span className="font-bold text-xs px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 border border-rose-300">🔴 KHÓ</span>}
+                      {isEasy && <span className="font-bold text-xs px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300">đŸŸ¢ Dá»„</span>}
+                      {isMedium && <span className="font-bold text-xs px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 border border-amber-300">đŸŸ¡ Vá»ªA</span>}
+                      {isHard && <span className="font-bold text-xs px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 border border-rose-300">đŸ”´ KHĂ“</span>}
                       {!isEasy && !isMedium && !isHard && <span className="text-gray-400 text-xs">--</span>}
                     </td>
-                    <td className="px-4 py-3 font-bold text-xs text-gray-700">{quiz.totalQuestions || 0} câu</td>
+                    <td className="px-4 py-3 font-bold text-xs text-gray-700">{quiz.totalQuestions || 0} cĂ¢u</td>
                     <td className="px-4 py-3 font-bold text-xs text-emerald-700">
                       {quiz.passScore != null ? `${Math.round(Number(quiz.passScore))}%` : '70%'}
                     </td>
@@ -254,7 +254,7 @@ export function QuizzesAdminPage() {
                           {levelObj.name}
                         </span>
                       ) : (
-                        <span className="text-gray-400 text-xs">Chưa gán</span>
+                        <span className="text-gray-400 text-xs">ChÆ°a gĂ¡n</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-800 text-xs font-medium">
@@ -264,26 +264,26 @@ export function QuizzesAdminPage() {
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
                         quiz.isActive ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-gray-200 text-gray-800 border border-gray-300'
                       }`}>
-                        {quiz.isActive ? 'Hoạt động' : 'Ngừng hoạt động'}
+                        {quiz.isActive ? 'Hoáº¡t Ä‘á»™ng' : 'Ngá»«ng hoáº¡t Ä‘á»™ng'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/quizzes/${quiz.id}/edit`)} title="Chỉnh sửa">
-                          <Edit2 className="w-4 h-4" />
+                        <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/quizzes/${quiz.id}/edit`)} title="Chá»‰nh sá»­a">
+                          {quiz.deactivatedReason === 'NO_QUESTIONS' ? <span className="px-2 text-xs font-bold">Thêm câu hỏi</span> : <Edit2 className="w-4 h-4" />}
                         </Button>
                         <Button 
                           variant="ghost" 
                           size="icon" 
                           className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                          title="Xóa"
+                          title="XĂ³a"
                           onClick={() => {
                             AntdModal.confirm({
-                              title: 'Xác nhận xóa',
-                              content: 'Hành động này không thể hoàn tác. Bạn có chắc chắn muốn xóa bài kiểm tra và tất cả câu hỏi bên trong?',
-                              okText: 'Xóa',
+                              title: 'XĂ¡c nháº­n xĂ³a',
+                              content: 'HĂ nh Ä‘á»™ng nĂ y khĂ´ng thá»ƒ hoĂ n tĂ¡c. Báº¡n cĂ³ cháº¯c cháº¯n muá»‘n xĂ³a bĂ i kiá»ƒm tra vĂ  táº¥t cáº£ cĂ¢u há»i bĂªn trong?',
+                              okText: 'XĂ³a',
                               okType: 'danger',
-                              cancelText: 'Hủy',
+                              cancelText: 'Há»§y',
                               onOk: () => deleteMutation.mutate(quiz.id),
                             });
                           }}
@@ -302,7 +302,7 @@ export function QuizzesAdminPage() {
         {/* PAGINATION FOOTER */}
         <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-sm text-gray-600 font-medium">
-            Hiển thị <span className="font-bold text-gray-900">{totalElements > 0 ? page * pageSize + 1 : 0}</span> đến <span className="font-bold text-gray-900">{Math.min((page + 1) * pageSize, totalElements)}</span> trong tổng số <span className="font-bold text-gray-900">{totalElements}</span> Bài kiểm tra
+            Hiá»ƒn thá»‹ <span className="font-bold text-gray-900">{totalElements > 0 ? page * pageSize + 1 : 0}</span> Ä‘áº¿n <span className="font-bold text-gray-900">{Math.min((page + 1) * pageSize, totalElements)}</span> trong tá»•ng sá»‘ <span className="font-bold text-gray-900">{totalElements}</span> BĂ i kiá»ƒm tra
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -311,7 +311,7 @@ export function QuizzesAdminPage() {
               disabled={page === 0}
               onClick={() => setPage((prev) => Math.max(0, prev - 1))}
             >
-              Trang trước
+              Trang trÆ°á»›c
             </Button>
             <span className="text-sm font-semibold text-gray-700 px-3">
               Trang {page + 1} / {totalPages}
@@ -330,3 +330,4 @@ export function QuizzesAdminPage() {
     </div>
   );
 }
+

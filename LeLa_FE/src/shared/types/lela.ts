@@ -221,6 +221,8 @@ export interface QuizResponse {
   title: string;
   description?: string;
   quizType: QuizType;
+  format?: 'STANDARD' | 'VOCAB_CHOICE' | 'VOCAB_MATCH';
+  isSystemGenerated?: boolean;
   quizCategory?: QuizCategory;
   difficulty?: 'EASY' | 'MEDIUM' | 'HARD';
   examTypeId?: number;
@@ -238,6 +240,9 @@ export interface QuizResponse {
   isLocked?: boolean;
   lockedUntil?: string;
   lockReason?: string;
+  attemptStatus?: string;
+  deactivatedReason?: string;
+  deactivatedAt?: string;
 }
 
 export interface SubscriptionPlanResponse {

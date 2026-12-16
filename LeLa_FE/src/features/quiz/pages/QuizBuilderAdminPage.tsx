@@ -35,12 +35,13 @@ type QuestionFormValues = {
 type QuizFormValues = {
   quizCode: string;
   quizCategory: 'NORMAL' | 'PLACEMENT' | 'FINAL' | 'LEVEL_UP';
+  format: 'STANDARD' | 'VOCAB_CHOICE' | 'VOCAB_MATCH';
   deckId?: number;
   examTypeId?: number;
   levelId?: number;
   title: string;
   description: string;
-  quizType: 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'FILL_BLANK' | 'MIXED';
+  quizType: 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'FILL_BLANK' | 'MIXED' | 'MULTIPLE_CHOICE_MEANING' | 'MATCHING_PAIRS';
   timeLimitSeconds: number | null;
   passScore: number;
   maxAttempts: number;
@@ -340,6 +341,7 @@ export function QuizBuilderAdminPage() {
   const { register, handleSubmit, control, reset, getValues, setValue, setError, watch, formState: { errors } } = useForm<QuizFormValues>({
     defaultValues: {
       quizCategory: 'NORMAL',
+      format: 'STANDARD',
       quizType: 'MIXED',
       maxAttempts: 3,
       shuffleQuestions: true,
@@ -392,6 +394,7 @@ export function QuizBuilderAdminPage() {
     reset({
       quizCode: q.quizCode,
       quizCategory: q.quizCategory as any,
+      format: q.format || 'STANDARD',
       deckId: q.deckId,
       examTypeId: q.examTypeId,
       levelId: q.levelId,
@@ -510,6 +513,8 @@ export function QuizBuilderAdminPage() {
     : (watchQuizType === 'FILL_BLANK' ? 'FILL_BLANK' : watchQuizType);
 
   const showDeckField = watchQuizCategory === 'NORMAL';
+  const watchFormat = watch('format');
+  const isGeneratedVocabulary = watchFormat === 'VOCAB_CHOICE' || watchFormat === 'VOCAB_MATCH';
   const showLevelField = watchQuizCategory === 'NORMAL' || watchQuizCategory === 'FINAL' || watchQuizCategory === 'LEVEL_UP';
   const levelLabel = watchQuizCategory === 'LEVEL_UP' ? 'Trình độ mục tiêu' : 'Trình độ TOEIC';
 
@@ -612,6 +617,22 @@ export function QuizBuilderAdminPage() {
             {errors.title && <span className="text-xs text-geist-red-800">{errors.title.message || 'Tiêu đề là bắt buộc'}</span>}
           </div>
 
+          {showDeckField && <div className="space-y-2 mb-6">
+            <label className="text-sm font-medium text-geist-gray-1000">Dạng bài</label>
+            <select {...register('format')} onChange={event => {
+              const format = event.target.value as QuizFormValues['format'];
+              setValue('format', format);
+              if (format === 'VOCAB_CHOICE') { setValue('quizType', 'MULTIPLE_CHOICE_MEANING'); setValue('timeLimitSeconds', 20); }
+              else if (format === 'VOCAB_MATCH') { setValue('quizType', 'MATCHING_PAIRS'); setValue('timeLimitSeconds', 60); }
+              else if (watchQuizType === 'MULTIPLE_CHOICE_MEANING' || watchQuizType === 'MATCHING_PAIRS') setValue('quizType', 'MULTIPLE_CHOICE');
+            }} className="flex h-10 w-full rounded-md border border-geist-gray-400 bg-transparent px-3 text-sm">
+              <option value="STANDARD">Bài thi có câu hỏi quản trị viên</option>
+              <option value="VOCAB_CHOICE">Chọn đáp án đúng (từ vựng theo bộ thẻ)</option>
+              <option value="VOCAB_MATCH">Ghép cặp từ - định nghĩa (theo bộ thẻ)</option>
+            </select>
+            {isGeneratedVocabulary && <p className="text-sm text-geist-gray-600">Câu hỏi được sinh từ thẻ hợp lệ của bộ đã chọn; không cần nhập câu hỏi bên dưới.</p>}
+          </div>}
+
           <div className="space-y-2 mb-6">
             <label className="text-sm font-medium text-geist-gray-1000">Mô tả</label>
             <textarea
@@ -626,7 +647,7 @@ export function QuizBuilderAdminPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div className="space-y-2">
+            {!isGeneratedVocabulary ? <div className="space-y-2">
               <label className="text-sm font-medium text-geist-gray-1000">Loại bài kiểm tra</label>
               <select
                 {...register('quizType', { required: true })}
@@ -637,7 +658,7 @@ export function QuizBuilderAdminPage() {
                 <option value="TRUE_FALSE">Đúng / Sai</option>
                 <option value="FILL_BLANK">Điền vào chỗ trống</option>
               </select>
-            </div>
+            </div> : <p className="self-center text-sm font-medium text-geist-gray-700">Dạng câu hỏi: {watchFormat === 'VOCAB_CHOICE' ? 'Chọn đáp án đúng' : 'Ghép cặp từ - định nghĩa'}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-geist-gray-1000">Thời gian (giây)</label>
@@ -681,7 +702,7 @@ export function QuizBuilderAdminPage() {
           </div>
         </section>
 
-        <section>
+        {!isGeneratedVocabulary && <section>
           <div className="flex justify-between items-center mb-6">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-geist-gray-1000">Danh sách câu hỏi</h2>
@@ -744,7 +765,7 @@ export function QuizBuilderAdminPage() {
               </Button>
             </div>
           )}
-        </section>
+        </section>}
       </form>
     </div>
   );
